@@ -1,439 +1,88 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useLocation, useParams } from "react-router-dom"; 
+import { useState } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { ChevronLeft, ChevronRight, LayoutGrid, List, LockKeyhole, X } from "lucide-react";
+import useAnimeCollection from "../../hooks/useAnimeCollection.js";
+import { useAdminAuth } from "../../context/AdminAuthContext.jsx";
+import { matchesAnimeTitle } from "../../lib/searchTitles.js";
+import { getWatchStatus } from "../../lib/watchStatus.js";
+import { AnimeListCard, AnimePosterCard } from "../AnimeCollectionCards.jsx";
+import CollectionSidebar from "../common/CollectionSidebar.jsx";
+import CollectionState from "../common/CollectionState.jsx";
+import AnimeSpotlight from "../common/AnimeSpotlight.jsx";
 import "../../styles/content.css";
-import { Clock, Tag, StickyNote, Calendar, Play, Star } from "lucide-react";
 
-const Content = () => {
-  const [searchTerm, setSearchTerm] = useState("");
-  const { id } = useParams(); 
-  const [selectedId, setSelectedId] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [animeList, setAnimeList] = useState([]);
-  const [seasons, setSeasons] = useState([]);
-  const [genres, setGenres] = useState([]);
-  const [selectedSeason, setSelectedSeason] = useState("");
-  const [selectedGenre, setSelectedGenre] = useState("");
-  const [selectedYear, setSelectedYear] = useState("");
-  const [anime, setAnime] = useState(null); 
-  const [sortBy, setSortBy] = useState("default"); 
-  const [trendingAnime, setTrendingAnime] = useState([]);
+const VIEW_STORAGE_KEY = "jacob-anime-view";
+function savedView() {
+  try { return localStorage.getItem(VIEW_STORAGE_KEY) === "grid" ? "grid" : "list"; }
+  catch { return "list"; }
+}
 
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  const itemsPerPage = 10;
-
-  // 🔧 helper untuk update query tanpa reset filter
-  const updateQuery = (updates) => {
-    const params = new URLSearchParams(location.search);
-    Object.entries(updates).forEach(([key, value]) => {
-      if (value) {
-        params.set(key, value);
-      } else {
-        params.delete(key);
-      }
-    });
-    navigate(`?${params.toString()}`);
+export default function Content() {
+  const { anime, loading, error, reload } = useAnimeCollection();
+  const { isAdmin } = useAdminAuth();
+  const [view, setView] = useState(savedView);
+  const [params, setParams] = useSearchParams();
+  const { pathname } = useLocation();
+  const query = params.get("query") || "";
+  const sort = params.get("sort") || "default";
+  const pageSize = view === "grid" ? 12 : 10;
+  const update = (values, resetPage = true) => {
+    const next = new URLSearchParams(params);
+    if (resetPage) next.delete("page");
+    Object.entries(values).forEach(([key, value]) => value ? next.set(key, value) : next.delete(key));
+    setParams(next);
   };
-
-  // Handle search box
-  const handleSearch = (e) => {
-    e.preventDefault();
-    updateQuery({ query: searchTerm, page: 1 });
-  };
-
-  // ambil query dari URL (search / filter)
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const pageFromUrl = parseInt(params.get("page") || "1", 10);
-    const query = params.get("query") || "";
-    setSearchTerm(query);
-
-    const gnere = params.get("genre") || "";
-    setSelectedGenre(gnere);
-
-    const season = params.get("season") || "";
-    setSelectedSeason(season);
-
-    const tahun = params.get("tahun") || "";
-    setSelectedYear(tahun);
-
-    const id = params.get("id") || "";
-    setSelectedId(id);
-
-    setCurrentPage(pageFromUrl);
-  }, [location.search]);
-
-  // fetch data anime
-  useEffect(() => {
-    fetch("http://localhost:5000/api/anime")
-      .then((res) => res.json())
-      .then((data) => {
-        setAnimeList(data);
-
-        if (id) {
-          const selected = data.find((a) => a.id.toString() === id);
-          setAnime(selected || null);
-        }
-
-        const uniqueSeasons = new Set();
-        const uniqueGenres = new Set();
-
-        data.forEach((anime) => {
-          if (anime.seasons && anime.seasons.length > 0) {
-            anime.seasons.forEach((s) => uniqueSeasons.add(s));
-          }
-          if (anime.genres && anime.genres.length > 0) {
-            anime.genres.forEach((g) => uniqueGenres.add(g));
-          }
-        });
-
-        const sortedSeasons = Array.from(uniqueSeasons).sort((a, b) => {
-          const getYear = (s) => parseInt(s.split(" ").pop(), 10);
-          const getSeasonOrder = (s) => {
-            const season = s.split(" ")[0];
-            const order = { Winter: 1, Spring: 2, Summer: 3, Fall: 4 };
-            return order[season] || 5;
-          };
-          const yearA = getYear(a);
-          const yearB = getYear(b);
-          if (yearA !== yearB) return yearB - yearA;
-          return getSeasonOrder(a) - getSeasonOrder(b);
-        });
-
-        setSeasons(sortedSeasons);
-        setGenres([...uniqueGenres].sort());
-      });
-  }, [id]);
-
-  useEffect(() => {
-    fetch("http://localhost:5000/api/trending")
-      .then((res) => res.json())
-      .then((data) => setTrendingAnime(data))
-      .catch((err) => console.error("Failed to fetch trending:", err));
-  }, []);
-
-  const handleAnimeClick = async (id, url) => {
-    try {
-      await fetch(`http://localhost:5000/api/anime/${id}/click`, {
-        method: "POST",
-      });
-    } catch (err) {
-      console.error("Failed to update click count:", err);
-    } finally {
-      window.open(url, "_blank", "noopener,noreferrer");
+  function changeView(nextView) {
+    if (view === nextView) return;
+    setView(nextView);
+    try { localStorage.setItem(VIEW_STORAGE_KEY, nextView); } catch { /* The toggle still works if storage is unavailable. */ }
+    if (params.has("page")) {
+      const next = new URLSearchParams(params);
+      next.delete("page");
+      setParams(next, { replace: true });
     }
-  };
-
-  // filter + sort
-  const filteredAnime = animeList
-    .filter((anime) => {
-      if (id) return anime.id == id;
-      const seasonMatch = selectedSeason
-        ? anime.seasons?.includes(selectedSeason)
-        : true;
-      const genreMatch = selectedGenre
-        ? anime.genres?.includes(selectedGenre)
-        : true;
-      const yearMatch = selectedYear
-        ? anime.release_date?.startsWith(selectedYear)
-        : true;
-      const searchMatch = searchTerm
-        ? anime.title.toLowerCase().includes(searchTerm.toLowerCase())
-        : true;
-
-      return seasonMatch && genreMatch && yearMatch && searchMatch;
-    })
-    .sort((a, b) => {
-      if (sortBy === "rating") {
-        return (parseFloat(b.rating) || 0) - (parseFloat(a.rating) || 0);
-      }
-      if (sortBy === "mal") {
-        return (parseFloat(b.mal_score) || 0) - (parseFloat(a.mal_score) || 0);
-      }
-      if (sortBy === "year") {
-        return (
-          (parseInt(b.release_date?.split("-")[0]) || 0) -
-          (parseInt(a.release_date?.split("-")[0]) || 0)
-        );
-      }
-      if (sortBy === "title") {
-        return a.title.localeCompare(b.title);
-      }
-      return 0;
-    });
-
-  // pagination
-  const totalPages = Math.ceil(filteredAnime.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const currentAnimeList = filteredAnime.slice(startIndex, endIndex);
+  }
+  const filtered = anime.filter(item => matchesAnimeTitle(item.title, query)
+    && (!params.get("season") || item.seasons?.includes(params.get("season")))
+    && (!params.get("genre") || item.genres?.includes(params.get("genre")))
+    && (!params.get("status") || (item.watch_status || "untracked") === params.get("status"))
+    && (!params.get("tahun") || item.release_date?.startsWith(params.get("tahun"))))
+    .sort((a, b) => sort === "rating" ? Number(b.rating) - Number(a.rating)
+      : sort === "mal" ? Number(b.mal_score) - Number(a.mal_score)
+      : sort === "year" ? (b.release_date || "").localeCompare(a.release_date || "")
+      : sort === "title" ? a.title.localeCompare(b.title)
+      : sort === "popular" ? Number(b.click_count) - Number(a.click_count) : Number(a.id) - Number(b.id));
+  const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const rawPage = Number(params.get("page"));
+  const page = Math.min(pages, Math.max(1, Number.isSafeInteger(rawPage) ? rawPage : 1));
+  const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
+  const activeFilters = ["query", "genre", "season", "tahun", "status"].filter(key => params.get(key));
+  const Card = view === "grid" ? AnimePosterCard : AnimeListCard;
 
   return (
-    <div className="main-wrapper">
-      <div className="container-main">
-        <h1 className="main-title">
-          {id
-            ? "DETAIL ANIME"
-            : selectedSeason
-            ? `ANIME SEASON: ${selectedSeason}`
-            : selectedGenre
-            ? `ANIME GENRE: ${selectedGenre}`
-            : selectedYear
-            ? `ANIME TAHUN RILIS: ${selectedYear}`
-            : "ANIME LIST"}
-        </h1>
-        <div className="content-wrapper">
-          {/* LIST ANIME */}
-          <div className="anime-list">
-            {currentAnimeList.map((anime) => (
-              <div key={anime.id} className="anime-card">
-                <div
-                  onClick={() => handleAnimeClick(anime.id, anime.url)}
-                  style={{ cursor: "pointer" }}
-                >
-                  <img
-                    src={anime.image}
-                    alt={anime.title}
-                    className="anime-thumb"
-                  />
-                </div>
-                <div className="anime-info">
-                  <h2
-                    className="anime-title"
-                    onClick={() => handleAnimeClick(anime.id, anime.url)}
-                    style={{ cursor: "pointer" }}
-                  >
-                    {anime.title}
-                  </h2>
-                  <p className="anime-time">
-                    <Clock size={14} style={{ marginRight: "6px" }} />
-                    Released on {anime.release_date}
-                  </p>
-                  <p className="anime-note">
-                    <StickyNote size={14} style={{ marginRight: "6px" }} />
-                    {anime.note || "No notes"}
-                  </p>
-                  <p className="anime-episode">
-                    <Play size={14} style={{ marginRight: "6px" }} />
-                    Episode : {anime.total_episodes || "N/A"}
-                  </p>
-                  <p className="anime-season">
-                    <Calendar size={14} style={{ marginRight: "6px" }} />
-                    Season :{" "}
-                    {anime.seasons && anime.seasons.length > 0
-                      ? anime.seasons.map((s, idx) => (
-                          <span key={idx} className="season-tag">
-                            {s}
-                          </span>
-                        ))
-                      : "N/A"}
-                  </p>
-                  <p className="anime-genre">
-                    <Tag size={14} style={{ marginRight: "6px" }} />
-                    Genre :{" "}
-                    {anime.genres.map((g, idx) => (
-                      <span key={idx} className="genre-tag">
-                        {g}
-                      </span>
-                    ))}
-                  </p>
-                  <p className="anime-rating">
-                    <Star size={14} style={{ marginRight: "6px" }} />
-                    Admin Rate :⭐ {anime.rating || "N/A"}
-                  </p>
-                  <p className="anime-rating">
-                    <Star size={14} style={{ marginRight: "6px" }} />
-                    MyAnimeList Score :⭐ {anime.mal_score || "N/A"}
-                  </p>
-                </div>
-              </div>
-            ))}
-
-            {/* PAGINATION */}
-            <div className="pagination">
-              <span>
-                Page {currentPage} of {totalPages}{" "}
-              </span>
-
-              <button
-                disabled={currentPage === 1}
-                onClick={() => updateQuery({ page: currentPage - 1 })}
-              >
-                « Prev
-              </button>
-
-              <button
-                onClick={() => updateQuery({ page: 1 })}
-                className={currentPage === 1 ? "active" : ""}
-              >
-                1
-              </button>
-
-              {currentPage > 4 && <span className="ellipsis">...</span>}
-
-              {Array.from({ length: 5 }, (_, i) => currentPage - 2 + i)
-                .filter((p) => p > 1 && p < totalPages)
-                .map((pageNum) => (
-                  <button
-                    key={pageNum}
-                    onClick={() => updateQuery({ page: pageNum })}
-                    className={pageNum === currentPage ? "active" : ""}
-                  >
-                    {pageNum}
-                  </button>
-                ))}
-
-              {currentPage < totalPages - 3 && (
-                <span className="ellipsis">...</span>
-              )}
-
-              <button
-                disabled={currentPage === totalPages}
-                onClick={() => updateQuery({ page: currentPage + 1 })}
-              >
-                Next »
-              </button>
-
-              {totalPages > 1 && (
-                <button
-                  onClick={() => updateQuery({ page: totalPages })}
-                  className={currentPage === totalPages ? "active" : ""}
-                >
-                  Last »
-                </button>
-              )}
-            </div>
-
-            {/* REKOMENDASI */}
-            <div className="recomendation">
-              <h2>🔥 Trending</h2>
-              <div className="rekomendasi-list">
-                {trendingAnime.map((anime) => (
-                  <div key={anime.id} className="rekomendasi-card">
-                    <div
-                      onClick={() => handleAnimeClick(anime.id, anime.url)}
-                      style={{ cursor: "pointer" }}
-                    >
-                      <img
-                        src={anime.image}
-                        alt={anime.title}
-                        className="rekomendasi-thumb"
-                      />
-                    </div>
-                    <p
-                      className="rekomendasi-title"
-                      onClick={() => handleAnimeClick(anime.id, anime.url)}
-                      style={{ cursor: "pointer" }}
-                    >
-                      {anime.title.length > 20
-                        ? anime.title.slice(0, 17) + "..."
-                        : anime.title}
-                    </p>
-                  </div>
-                ))}
-              </div>
+    <main className="collection-page">
+      {pathname === "/" && activeFilters.length === 0 && !error && <AnimeSpotlight anime={anime} loading={loading} />}
+      <header className="collection-page-heading">
+        <div><span className="site-eyebrow">ANIME LIST BY JACOB</span><h1>{query ? `Hasil pencarian “${query}”` : "Koleksi anime"}</h1><p>Temukan tontonan berikutnya dari koleksi dan catatan Jacob.</p></div>
+        {isAdmin && <Link className="site-button" to="/jacob" title="Khusus admin"><LockKeyhole size={15} />Kelola koleksi<span className="site-admin-badge">Admin</span></Link>}
+      </header>
+      <div className="collection-layout">
+        <section className="collection-main" aria-label="Koleksi anime">
+          <div className="collection-list-toolbar">
+            <span><strong>{loading ? "—" : filtered.length}</strong> anime {activeFilters.length ? "ditemukan" : "dalam koleksi"}</span>
+            <div className="collection-toolbar-actions">
+              <div className="collection-sort-control"><label htmlFor="sort-anime">Urutkan</label><select id="sort-anime" value={sort} onChange={event => update({ sort: event.target.value })}><option value="default">Urutan koleksi</option><option value="rating">Rating admin</option><option value="mal">Skor MAL</option><option value="popular">Paling populer</option><option value="year">Rilis terbaru</option><option value="title">Judul A–Z</option></select></div>
+              <div className="collection-view-toggle" role="group" aria-label="Tampilan koleksi"><button type="button" aria-label="Tampilan daftar" aria-pressed={view === "list"} onClick={() => changeView("list")}><List size={16} />Daftar</button><button type="button" aria-label="Tampilan grid poster" aria-pressed={view === "grid"} onClick={() => changeView("grid")}><LayoutGrid size={15} />Poster</button></div>
             </div>
           </div>
-
-          {/* SIDE CONTENT */}
-          <div className="side-column">
-            <div className="side-content">
-              <h2>Web Anime</h2>
-              <p>Kusonime</p>
-              <a
-                href="https://kusonime.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <img
-                  className="side-thumb"
-                  src="/gambar/kusonime.png"
-                  alt="Kusonime"
-                />
-              </a>
-              <p>Otakudesu</p>
-              <a
-                href="https://otakudesu.best/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <img
-                  className="side-thumb"
-                  src="/gambar/otakudesu.png"
-                  alt="Otakudesu"
-                />
-              </a>
-            </div>
-
-            <div className="side-content">
-              <h2>Sort Anime</h2>
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-              >
-                <option value="default">🔄 Default</option>
-                <option value="rating">⭐ Admin Rating</option>
-                <option value="mal">⭐ MyAnimeList Score</option>
-                <option value="year">📅 Tahun Rilis</option>
-                <option value="title">🔤 Judul (A-Z)</option>
-              </select>
-            </div>
-
-            <div className="side-content">
-              <h2>SEASONS ANIME</h2>
-              <div className="seasons-grid">
-                {seasons.map((season, idx) => (
-                  <button
-                    key={idx}
-                    className={`season-button ${
-                      season === selectedSeason ? "active" : ""
-                    }`}
-                    onClick={() => updateQuery({ season, page: 1 })}
-                  >
-                    {season}
-                  </button>
-                ))}
-              </div>
-              {selectedSeason && (
-                <button
-                  className="season-button reset"
-                  onClick={() => updateQuery({ season: "", page: 1 })}
-                >
-                  🔄 Reset Season
-                </button>
-              )}
-            </div>
-
-            <div className="side-content">
-              <h2>GENRES ANIME</h2>
-              <div className="genres-grid">
-                {genres.map((genre, idx) => (
-                  <button
-                    key={idx}
-                    className={`genre-button ${
-                      genre === selectedGenre ? "active" : ""
-                    }`}
-                    onClick={() => updateQuery({ genre, page: 1 })}
-                  >
-                    {genre}
-                  </button>
-                ))}
-              </div>
-              {selectedGenre && (
-                <button
-                  className="genre-button reset"
-                  onClick={() => updateQuery({ genre: "", page: 1 })}
-                >
-                  🔄 Reset Genre
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
+          {activeFilters.length > 0 && <div className="collection-active-filters">{activeFilters.map(key => <button type="button" key={key} onClick={() => update({ [key]: "" })}>{key === "status" ? getWatchStatus(params.get(key)).label : params.get(key)}<X size={12} aria-label="Hapus filter" /></button>)}<button type="button" className="collection-clear-all" onClick={() => setParams({})}>Reset semua</button></div>}
+          {loading || error || filtered.length === 0 ? <CollectionState loading={loading} error={error} onRetry={reload}><h2>{anime.length ? "Tidak ada anime yang cocok" : "Koleksi masih kosong"}</h2><p>{anime.length ? "Coba kata kunci lain atau sesuaikan filter pencarian." : "Anime yang ditambahkan akan tampil di sini."}</p>{activeFilters.length > 0 && <button className="site-button" onClick={() => setParams({})}>Reset pencarian</button>}</CollectionState> : <>
+            <div className={view === "grid" ? "collection-poster-grid" : "collection-anime-list"}>{visible.map(item => <Card key={item.id} anime={item} isAdmin={isAdmin} />)}</div>
+            <footer className="collection-pagination"><span>Menampilkan {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, filtered.length)} dari {filtered.length}</span><div><button type="button" className="site-icon-button" disabled={page === 1} onClick={() => update({ page: page - 1 }, false)} aria-label="Halaman sebelumnya"><ChevronLeft size={16} /></button><span>Halaman {page} / {pages}</span><button type="button" className="site-icon-button" disabled={page === pages} onClick={() => update({ page: page + 1 }, false)} aria-label="Halaman berikutnya"><ChevronRight size={16} /></button></div></footer>
+          </>}
+        </section>
+        <CollectionSidebar anime={anime} params={params} onFilter={update} />
       </div>
-    </div>
+    </main>
   );
-};
-
-export default Content;
+}

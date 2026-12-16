@@ -1,6 +1,4 @@
-import { useState } from "react";
 import { Routes, Route } from "react-router-dom";
-import Hero from "./components/common/hero.jsx";
 import "./App.css";
 import Navbar from "./components/common/navbar.jsx";
 import Content from "./components/main/content.jsx";
@@ -9,17 +7,21 @@ import Genre from "./components/main/genre.jsx";
 import TahunRilis from "./components/main/tahun-rilis.jsx";
 import AnimeList from "./components/main/animelist.jsx";
 import About from "./components/main/about.jsx";
+import AnimeDetail from "./components/main/AnimeDetail.jsx";
 import AnimeInsertForm from "./components/AnimeInsertForm.jsx";
 import JacobAdmin from "./components/JacobAdmin.jsx";
 import AdminRoute from "./components/AdminRoute.jsx";
 import { AdminAuthProvider } from "./context/AdminAuthContext.jsx";
+import AnimeCollectionProvider from "./context/AnimeCollectionProvider.jsx";
+import RouteViewport from "./components/common/RouteViewport.jsx";
 
 function App() {
   return (
     <AdminAuthProvider>
-      <div className="bg"></div>
-      <Hero />
+      <AnimeCollectionProvider>
+      <div className="app-layout">
       <Navbar />
+      <RouteViewport>
       <Routes>
         <Route path="/" element={<Content />} />
         <Route path="/anime-list" element={<AnimeList />} />
@@ -31,6 +33,10 @@ function App() {
         <Route path="/jacob" element={<JacobAdmin />} />
         {/* Route Input Anime yang Diproteksi Khusus Admin */}
         <Route
+          path="/anime-edit/:id"
+          element={<AdminRoute><AnimeInsertForm /></AdminRoute>}
+        />
+        <Route
           path="/anime-insert"
           element={
             <AdminRoute>
@@ -39,9 +45,12 @@ function App() {
           }
         />
         {/* Detail anime */}
-        <Route path="/anime/:id" element={<Content />} />
+        <Route path="/anime/:id" element={<AnimeDetail />} />
       </Routes>
+      </RouteViewport>
       <Footer />
+      </div>
+      </AnimeCollectionProvider>
     </AdminAuthProvider>
   );
 }

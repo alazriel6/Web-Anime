@@ -28,5 +28,6 @@ Thumbs.db
 
 # Database dumps and temporary files
 *.sql
+!server/migrations/*.sql
 webanime_dump.sql
 drive-download-*/

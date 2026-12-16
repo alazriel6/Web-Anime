@@ -1,622 +1,204 @@
-import { useState, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, Plus, Save, X } from "lucide-react";
+import { adminApi } from "../lib/adminApi.js";
 import { useAdminAuth } from "../context/AdminAuthContext.jsx";
-import '../styles/animeInsertForm.css';
-import '../styles/content.css';
+import AdminLayout from "./AdminLayout.jsx";
+import AnimePoster from "./AnimePoster.jsx";
+import BannerImagePreview from "./BannerImagePreview.jsx";
+import { WATCH_STATUSES } from "../lib/watchStatus.js";
+import useAnimeCollection from "../hooks/useAnimeCollection.js";
+import "../styles/animeInsertForm.css";
 
-// URL helper untuk mendukung Vite proxy (/api) dan direct backend (http://localhost:5000/api)
-const API_BASE_CANDIDATES = [
-  '/api',
-  'http://localhost:5000/api'
-];
+const DEFAULT_GENRES = ["Action", "Adventure", "Comedy", "Drama", "Fantasy", "Romance", "Sci-Fi", "Mystery", "Thriller", "Horror", "Supernatural", "School", "Shounen", "Shoujo", "Seinen", "Josei", "Isekai", "Historical", "Military", "Sports", "Music", "Slice of Life", "Mecha", "Psychological", "Ecchi"];
+const SEASONS = ["Winter", "Spring", "Summer", "Fall"];
+const emptyForm = () => ({
+  title: "", image: "", release_date: new Date().toLocaleDateString("en-CA"),
+  rating: "", mal_score: "", total_episodes: "", note: "", url: "",
+  selected_genres: [], selected_seasons: [],
+  watch_status: "untracked", watched_episodes: 0, synopsis: "", jacob_review: "", review_spoiler: false,
+  studio: "", anime_type: "", duration_minutes: "", trailer_url: "", featured: false, banner_image: "",
+  banner_position_x: 50, banner_position_y: 50, banner_zoom: 1,
+});
 
-async function apiFetch(endpoint, options = {}) {
-  let lastError = null;
-  for (const base of API_BASE_CANDIDATES) {
-    try {
-      const url = `${base}${endpoint}`;
-      const res = await fetch(url, {
-        ...options,
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(options.headers || {})
-        }
-      });
-      return res;
-    } catch (err) {
-      lastError = err;
-    }
-  }
-  throw lastError || new Error(`Gagal menghubungi server untuk endpoint ${endpoint}`);
+export default function AnimeInsertForm() {
+  const { id } = useParams();
+  // Remount when navigating between two records or from edit to add.
+  return <AdminLayout><AnimeEditor key={id || "new"} id={id} /></AdminLayout>;
 }
 
-const DEFAULT_GENRES = [
-  'Action', 'Adventure', 'Comedy', 'Drama', 'Fantasy', 'Romance', 'Sci-Fi',
-  'Mystery', 'Thriller', 'Horror', 'Supernatural', 'School', 'Shounen',
-  'Shoujo', 'Seinen', 'Josei', 'Isekai', 'Historical', 'Military', 'Sports',
-  'Music', 'Slice of Life', 'Mecha', 'Psychological', 'Ecchi'
-];
-
-const DEFAULT_SEASONS = ['Winter', 'Spring', 'Summer', 'Fall'];
-
-function AnimeInsertForm() {
+function AnimeEditor({ id }) {
+  const editing = Boolean(id);
   const navigate = useNavigate();
-  const { logout, adminUser } = useAdminAuth();
-  const currentYear = new Date().getFullYear();
+  const { checkAuth } = useAdminAuth();
+  const { reload: reloadCollection } = useAnimeCollection();
+  const [form, setForm] = useState(emptyForm);
+  const [genres, setGenres] = useState(DEFAULT_GENRES);
+  const [genreInput, setGenreInput] = useState("");
+  const [season, setSeason] = useState("Winter");
+  const [year, setYear] = useState(String(new Date().getFullYear()));
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  const [formData, setFormData] = useState({
-    title: '',
-    image: '',
-    release_date: new Date().toISOString().split('T')[0], // Default hari ini
-    rating: '',
-    note: '',
-    url: '',
-    total_episodes: '',
-    mal_score: '',
-    click_count: 0,
-    selected_genres: [],
-    season: 'Winter',
-    year: currentYear
-  });
-
-  const [loading, setLoading] = useState(false);
-  const [fetchingOptions, setFetchingOptions] = useState(true);
-  const [feedback, setFeedback] = useState({ type: '', message: '' });
-  const [genresList, setGenresList] = useState([]);
-  const [seasonOptions, setSeasonOptions] = useState(DEFAULT_SEASONS);
-  const [sideSeasons, setSideSeasons] = useState([]);
-  const [newGenreInput, setNewGenreInput] = useState('');
-
-  // Fetch daftar genre dan season dari backend/database
-  useEffect(() => {
-    let isMounted = true;
-
-    const fetchOptions = async () => {
-      setFetchingOptions(true);
-      try {
-        const [genresRes, seasonsRes] = await Promise.allSettled([
-          apiFetch('/genres'),
-          apiFetch('/seasons')
-        ]);
-
-        if (!isMounted) return;
-
-        // Proses data genres dari database
-        let dbGenres = [];
-        if (genresRes.status === 'fulfilled' && genresRes.value.ok) {
-          dbGenres = await genresRes.value.json();
-        }
-
-        const existingNames = new Set(dbGenres.map(g => g.name.toLowerCase()));
-        const mergedGenres = [...dbGenres];
-
-        // Tambahkan default genre jika belum ada di database
-        DEFAULT_GENRES.forEach((name, idx) => {
-          if (!existingNames.has(name.toLowerCase())) {
-            mergedGenres.push({ id: `def-${idx}`, name });
-          }
-        });
-
-        // Urutkan alfabetis
-        mergedGenres.sort((a, b) => a.name.localeCompare(b.name));
-        setGenresList(mergedGenres);
-
-        // Proses data seasons dari database
-        if (seasonsRes.status === 'fulfilled' && seasonsRes.value.ok) {
-          const seasons = await seasonsRes.value.json();
-          const uniqueSeasonNames = [...new Set(seasons.map(s => s.season))].filter(Boolean);
-          if (uniqueSeasonNames.length > 0) {
-            const order = ['Winter', 'Spring', 'Summer', 'Fall'];
-            uniqueSeasonNames.sort((a, b) => order.indexOf(a) - order.indexOf(b));
-            setSeasonOptions(uniqueSeasonNames);
-          }
-
-          // Buat list untuk sidebar: "Winter 2024", dsb.
-          const formattedSideSeasons = seasons
-            .filter(s => s.season && s.year)
-            .map(s => `${s.season} ${s.year}`);
-          const distinctSideSeasons = [...new Set(formattedSideSeasons)];
-          setSideSeasons(distinctSideSeasons.slice(0, 15));
-        }
-      } catch (err) {
-        console.error('Gagal mengambil genre/seasons dari database:', err);
-      } finally {
-        if (isMounted) setFetchingOptions(false);
+  const load = useCallback(async (signal) => {
+    setLoading(true);
+    setLoadError("");
+    try {
+      const [options, anime] = await Promise.all([
+        adminApi("/genres", { signal }),
+        id ? adminApi(`/anime/${id}`, { signal }) : Promise.resolve(null),
+      ]);
+      if (signal?.aborted) return;
+      setGenres([...new Set([...DEFAULT_GENRES, ...options.map(item => item.name), ...(anime?.genres || []).filter(Boolean)])].sort((a, b) => a.localeCompare(b)));
+      if (anime) setForm({
+        title: anime.title, image: anime.image || "", release_date: anime.release_date?.slice(0, 10) || "",
+        rating: anime.rating ?? "", mal_score: anime.mal_score ?? "", total_episodes: anime.total_episodes ?? "",
+        note: anime.note || "", url: anime.url || "", selected_genres: anime.genres?.filter(Boolean) || [],
+        selected_seasons: anime.selected_seasons || [],
+        watch_status: anime.watch_status || "untracked", watched_episodes: anime.watched_episodes ?? 0,
+        synopsis: anime.synopsis || "", jacob_review: anime.jacob_review || "", review_spoiler: Boolean(anime.review_spoiler),
+        studio: anime.studio || "", anime_type: anime.anime_type || "", duration_minutes: anime.duration_minutes ?? "", trailer_url: anime.trailer_url || "",
+        featured: Boolean(anime.featured), banner_image: anime.banner_image || "",
+        banner_position_x: Number(anime.banner_position_x ?? 50), banner_position_y: Number(anime.banner_position_y ?? 50), banner_zoom: Number(anime.banner_zoom ?? 1),
+      });
+    } catch (err) {
+      if (!signal?.aborted) {
+        setLoadError(err.message);
+        if (err.status === 401 || err.status === 403) await checkAuth();
       }
-    };
+    } finally {
+      if (!signal?.aborted) setLoading(false);
+    }
+  }, [id, checkAuth]);
 
-    fetchOptions();
+  useEffect(() => {
+    const controller = new AbortController();
+    load(controller.signal);
+    return () => controller.abort();
+  }, [load]);
 
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  // Handle input text, number, date
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
-
-  // Toggle pilihan genre
-  const handleGenreToggle = (genreName) => {
-    setFormData(prev => {
-      const exists = prev.selected_genres.includes(genreName);
-      return {
-        ...prev,
-        selected_genres: exists
-          ? prev.selected_genres.filter(name => name !== genreName)
-          : [...prev.selected_genres, genreName]
-      };
+  const change = event => {
+    const { name, value } = event.target;
+    setForm(previous => {
+      const next = { ...previous, [name]: value };
+      if (name === "watch_status") {
+        if (["untracked", "plan_to_watch"].includes(value)) next.watched_episodes = 0;
+        else if (value === "completed" && Number(previous.total_episodes) > 0) next.watched_episodes = previous.total_episodes;
+      }
+      if (name === "total_episodes" && previous.watch_status === "completed" && Number(value) > 0) next.watched_episodes = value;
+      return next;
     });
   };
-
-  // Tambah genre kustom baru
-  const handleAddNewGenre = (e) => {
-    e.preventDefault();
-    const trimmed = newGenreInput.trim();
-    if (!trimmed) return;
-
-    // Cek apakah sudah ada di list
-    const alreadyExists = genresList.some(g => g.name.toLowerCase() === trimmed.toLowerCase());
-    if (!alreadyExists) {
-      const newEntry = { id: `custom-${Date.now()}`, name: trimmed };
-      setGenresList(prev => [...prev, newEntry].sort((a, b) => a.name.localeCompare(b.name)));
+  function toggleGenre(name) {
+    setForm(previous => ({ ...previous, selected_genres: previous.selected_genres.includes(name)
+      ? previous.selected_genres.filter(item => item !== name) : [...previous.selected_genres, name] }));
+  }
+  function addGenre() {
+    const clean = genreInput.trim();
+    if (!clean) return;
+    const name = genres.find(item => item.toLowerCase() === clean.toLowerCase()) || clean;
+    setGenres(previous => [...new Set([...previous, name])].sort((a, b) => a.localeCompare(b)));
+    setForm(previous => ({ ...previous, selected_genres: [...new Set([...previous.selected_genres, name])] }));
+    setGenreInput("");
+  }
+  function addSeason() {
+    if (!/^\d{4}$/.test(year) || Number(year) < 1900 || Number(year) > 2100) {
+      setError("Tahun musim harus di antara 1900 dan 2100.");
+      return;
     }
+    setError("");
+    setForm(previous => ({ ...previous, selected_seasons: previous.selected_seasons.some(item => item.season === season && Number(item.year) === Number(year))
+      ? previous.selected_seasons : [...previous.selected_seasons, { season, year: Number(year) }] }));
+  }
 
-    // Otomatis centang genre tersebut
-    if (!formData.selected_genres.includes(trimmed)) {
-      setFormData(prev => ({
-        ...prev,
-        selected_genres: [...prev.selected_genres, trimmed]
-      }));
-    }
-
-    setNewGenreInput('');
-  };
-
-  // Submit ke backend
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setFeedback({ type: '', message: '' });
-
+  async function submit(event) {
+    event.preventDefault();
+    if (!form.title.trim()) { setError("Judul anime wajib diisi."); return; }
+    setSaving(true);
+    setError("");
     try {
-      const payload = {
-        title: formData.title.trim(),
-        image: formData.image.trim() || '/default-image.png',
-        release_date: formData.release_date,
-        rating: formData.rating === '' ? null : parseFloat(formData.rating),
-        note: formData.note.trim(),
-        url: formData.url.trim(),
-        total_episodes: formData.total_episodes === '' ? null : parseInt(formData.total_episodes, 10),
-        mal_score: formData.mal_score === '' ? 0 : parseFloat(formData.mal_score),
-        click_count: formData.click_count === '' ? 0 : parseInt(formData.click_count, 10),
-        selected_genres: formData.selected_genres,
-        season: formData.season,
-        year: parseInt(formData.year, 10) || currentYear
-      };
-
-      const response = await apiFetch('/anime', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(payload)
+      await adminApi(editing ? `/anime/${id}` : "/anime", {
+        method: editing ? "PUT" : "POST",
+        body: JSON.stringify({ ...form, title: form.title.trim(), image: form.image.trim(), url: form.url.trim() }),
       });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || result.details || 'Gagal menambahkan anime');
-      }
-
-      setFeedback({
-        type: 'success',
-        message: `🎉 Anime "${formData.title}" berhasil ditambahkan ke database beserta Genre & Season!`
-      });
-
-      // Reset form ke nilai awal
-      setFormData({
-        title: '',
-        image: '',
-        release_date: new Date().toISOString().split('T')[0],
-        rating: '',
-        note: '',
-        url: '',
-        total_episodes: '',
-        mal_score: '',
-        click_count: 0,
-        selected_genres: [],
-        season: 'Winter',
-        year: currentYear
-      });
-
-      // Scroll form ke atas
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-
-    } catch (error) {
-      console.error('Error saat menambahkan anime:', error);
-      setFeedback({
-        type: 'error',
-        message: `❌ Gagal menambahkan anime: ${error.message}`
-      });
+      await reloadCollection();
+      navigate("/jacob", { replace: true, state: { notice: `“${form.title.trim()}” berhasil ${editing ? "diperbarui" : "ditambahkan"}.` } });
+    } catch (err) {
+      setError(err.message);
+      if (err.status === 401 || err.status === 403) await checkAuth();
     } finally {
-      setLoading(false);
+      setSaving(false);
     }
-  };
+  }
+
+  if (loading) return <div className="jacob-empty" role="status">Memuat {editing ? "detail anime" : "form anime"}…</div>;
+  if (loadError) return <div className="jacob-empty" role="alert"><h1>Form belum dapat dimuat</h1><p>{loadError}</p><div className="jacob-inline-actions"><Link className="jacob-button" to="/jacob">Kembali ke katalog</Link><button className="jacob-button" onClick={() => load()}>Coba lagi</button></div></div>;
 
   return (
-    <div className="main-wrapper">
-      <div className="container-main">
-        {/* Admin Bar Status */}
-        <div style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          background: 'rgba(15, 23, 42, 0.95)',
-          border: '1px solid #1e3a8a',
-          padding: '10px 16px',
-          borderRadius: '8px',
-          marginBottom: '1.25rem',
-          color: '#cbd5e1',
-          fontSize: '0.9rem',
-          flexWrap: 'wrap',
-          gap: '8px'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '1.1rem' }}>👑</span>
-            <span>Admin: <strong style={{ color: '#60a5fa' }}>{adminUser?.username || 'Jacob'}</strong></span>
-            <span style={{ color: '#10b981', fontSize: '0.8rem', background: 'rgba(16, 185, 129, 0.15)', padding: '2px 8px', borderRadius: '12px' }}>
-              ● Full Access
-            </span>
-          </div>
-          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-            <Link to="/jacob" style={{ color: '#93c5fd', textDecoration: 'none', fontWeight: 600, fontSize: '0.88rem' }}>
-              ⚙️ Dashboard Jacob
-            </Link>
-            <button
-              type="button"
-              onClick={logout}
-              style={{
-                background: 'rgba(239, 68, 68, 0.2)',
-                border: '1px solid rgba(239, 68, 68, 0.4)',
-                color: '#fca5a5',
-                padding: '4px 10px',
-                borderRadius: '6px',
-                cursor: 'pointer',
-                fontWeight: 600,
-                fontSize: '0.85rem'
-              }}
-            >
-              🚪 Keluar
-            </button>
-          </div>
-        </div>
-
-        <h1 className="main-title">TAMBAH ANIME BARU</h1>
-        
-        <div className="content-wrapper">
-          {/* MAIN FORM COLUMN */}
-          <div className="anime-insert-page">
-            <form id="anime-insert-form" className="anime-insert-form" onSubmit={handleSubmit}>
-              <div className="anime-insert-form__header">
-                <h2 className="anime-insert-form__title">Form Input Anime</h2>
-                {fetchingOptions && (
-                  <span style={{ fontSize: '0.85rem', color: '#666' }}>
-                    Memuat data database...
-                  </span>
-                )}
-              </div>
-
-              {feedback.message && (
-                <div 
-                  style={{
-                    padding: '12px 16px',
-                    marginBottom: '1.5rem',
-                    borderRadius: '6px',
-                    fontWeight: '500',
-                    backgroundColor: feedback.type === 'success' ? '#d4edda' : '#f8d7da',
-                    color: feedback.type === 'success' ? '#155724' : '#721c24',
-                    border: `1px solid ${feedback.type === 'success' ? '#c3e6cb' : '#f5c6cb'}`
-                  }}
-                >
-                  {feedback.message}
+    <>
+      <Link className="jacob-back-link" to="/jacob"><ArrowLeft size={16} />Katalog anime</Link>
+      <header className="jacob-page-header jacob-editor-header"><div><span className="jacob-eyebrow">{editing ? "EDIT KOLEKSI" : "JUDUL BARU"}</span><h1>{editing ? "Edit anime" : "Tambah anime"}</h1><p>{editing ? `Perbarui detail ${form.title}.` : "Lengkapi detail anime yang ingin ditambahkan ke katalog."}</p></div><span className="jacob-required-note">* Wajib diisi</span></header>
+      <form className="jacob-editor" onSubmit={submit}>
+        <fieldset disabled={saving} className="jacob-fields">
+          <div className="jacob-editor-grid">
+            <div className="jacob-editor-sections">
+              <section className="jacob-form-section" aria-labelledby="anime-info-title">
+                <div className="jacob-section-heading"><h2 id="anime-info-title">Informasi anime</h2><p>Judul dan detail yang tampil di katalog.</p></div>
+                <div className="jacob-form-grid">
+                  <div className="jacob-field jacob-field--wide"><label htmlFor="title">Judul anime *</label><input id="title" name="title" value={form.title} onChange={change} placeholder="Contoh: Sousou no Frieren" required maxLength={500} /></div>
+                  <div className="jacob-field"><label htmlFor="release_date">Tanggal rilis *</label><input id="release_date" type="date" name="release_date" value={form.release_date} onChange={change} required /></div>
+                  <div className="jacob-field"><label htmlFor="total_episodes">Jumlah episode</label><input id="total_episodes" type="number" name="total_episodes" min="0" step="1" value={form.total_episodes} onChange={change} placeholder="Contoh: 24" /></div>
+                  <div className="jacob-field"><label htmlFor="studio">Studio</label><input id="studio" name="studio" value={form.studio} onChange={change} maxLength={200} placeholder="Contoh: Madhouse" /></div>
+                  <div className="jacob-field"><label htmlFor="anime_type">Format anime</label><select id="anime_type" name="anime_type" value={form.anime_type} onChange={change}><option value="">Belum dicatat</option>{["TV", "Movie", "OVA", "ONA", "Special"].map(type => <option key={type}>{type}</option>)}</select></div>
+                  <div className="jacob-field"><label htmlFor="duration_minutes">Durasi <span>menit / episode atau film</span></label><input id="duration_minutes" type="number" name="duration_minutes" min="1" max="600" step="1" value={form.duration_minutes} onChange={change} placeholder="Contoh: 24" /></div>
+                  <div className="jacob-field"><label htmlFor="rating">Rating admin <span>/ 10</span></label><input id="rating" type="number" name="rating" min="0" max="10" step="0.1" value={form.rating} onChange={change} placeholder="Belum dinilai" /></div>
+                  <div className="jacob-field"><label htmlFor="mal_score">Skor MyAnimeList <span>/ 10</span></label><input id="mal_score" type="number" name="mal_score" min="0" max="10" step="0.01" value={form.mal_score} onChange={change} placeholder="Contoh: 8.45" /></div>
+                  <div className="jacob-field jacob-field--wide"><label htmlFor="url">Link streaming / download</label><input id="url" type="url" name="url" value={form.url} onChange={change} placeholder="https://…" /></div>
+                  <div className="jacob-field jacob-field--wide"><label htmlFor="trailer_url">Link trailer</label><input id="trailer_url" type="url" name="trailer_url" value={form.trailer_url} onChange={change} maxLength={4000} placeholder="https://www.youtube.com/watch?v=…" /></div>
+                  <div className="jacob-field jacob-field--wide"><label htmlFor="note">Catatan singkat</label><textarea id="note" name="note" value={form.note} onChange={change} maxLength={10000} rows={3} placeholder="Catatan singkat yang tampil di kartu anime." /></div>
+                  <div className="jacob-field jacob-field--wide"><label htmlFor="synopsis">Sinopsis</label><textarea id="synopsis" name="synopsis" value={form.synopsis} onChange={change} maxLength={20000} rows={6} placeholder="Ceritakan premis anime tanpa membocorkan bagian penting." /></div>
                 </div>
-              )}
-
-              <div className="anime-insert-form__body">
-                {/* Title */}
-                <div className="anime-insert-form__field anime-insert-form__full-width">
-                  <label className="anime-insert-form__label" htmlFor="title">Judul Anime *</label>
-                  <input
-                    id="title"
-                    className="anime-insert-form__input"
-                    type="text"
-                    name="title"
-                    placeholder="Contoh: Solo Leveling"
-                    value={formData.title}
-                    onChange={handleChange}
-                    required
-                  />
+              </section>
+              <section className="jacob-form-section" aria-labelledby="anime-banner-title">
+                <div className="jacob-section-heading"><h2 id="anime-banner-title">Banner anime</h2><p>Atur gambar di halaman detail dan pilih apakah anime ikut tampil di banner beranda.</p></div>
+                <label className="jacob-spoiler-option"><input type="checkbox" checked={form.featured} onChange={event => setForm(previous => ({ ...previous, featured: event.target.checked }))} />Tampilkan anime di banner beranda</label>
+                <div className="jacob-field jacob-banner-field"><label htmlFor="banner_image">Gambar banner</label><input id="banner_image" name="banner_image" value={form.banner_image} onChange={change} maxLength={4000} placeholder="/gambar/banner-anime.jpg atau https://…" aria-describedby="banner-image-help" /><small id="banner-image-help">Untuk Full HD, gunakan gambar asli 1920 × 1080 piksel atau lebih besar. Jika kosong, banner memakai gambar bawaan yang tersedia atau poster anime.</small></div>
+                <BannerImagePreview key={`${form.banner_image.trim()}|${form.image}|${form.title}`} anime={form} disabled={saving} onChange={values => setForm(previous => ({ ...previous, ...values }))} />
+              </section>
+              <section className="jacob-form-section" aria-labelledby="anime-watch-title">
+                <div className="jacob-section-heading"><h2 id="anime-watch-title">Tontonan Jacob</h2><p>Status dan progres ini dapat dibaca oleh pengunjung.</p></div>
+                <div className="jacob-form-grid">
+                  <div className="jacob-field"><label htmlFor="watch_status">Status tontonan</label><select id="watch_status" name="watch_status" value={form.watch_status} onChange={change}>{WATCH_STATUSES.map(status => <option key={status.value} value={status.value}>{status.label}</option>)}</select></div>
+                  <div className="jacob-field"><label htmlFor="watched_episodes">Episode yang ditonton</label><input id="watched_episodes" name="watched_episodes" type="number" min="0" max={Number(form.total_episodes) > 0 ? form.total_episodes : undefined} step="1" value={form.watched_episodes} onChange={change} required disabled={["untracked", "plan_to_watch"].includes(form.watch_status) || form.watch_status === "completed" && Number(form.total_episodes) > 0} /><small>{form.watch_status === "completed" && Number(form.total_episodes) > 0 ? "Progres selesai mengikuti jumlah episode anime." : "Jumlah episode yang sudah ditonton Jacob."}</small></div>
                 </div>
-
-                {/* Image URL & Preview */}
-                <div className="anime-insert-form__field anime-insert-form__full-width">
-                  <label className="anime-insert-form__label" htmlFor="image">Path Gambar / URL</label>
-                  <input
-                    id="image"
-                    className="anime-insert-form__input"
-                    type="text"
-                    name="image"
-                    placeholder="Contoh: /gambar/solo-leveling.png atau URL link gambar"
-                    value={formData.image}
-                    onChange={handleChange}
-                  />
-                  {formData.image && (
-                    <div style={{ marginTop: '0.5rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ fontSize: '0.8rem', color: '#666' }}>Preview:</span>
-                      <img 
-                        src={formData.image} 
-                        alt="Preview" 
-                        style={{ width: '60px', height: '80px', objectFit: 'cover', borderRadius: '4px', border: '1px solid #ccc' }}
-                        onError={(e) => { e.target.style.display = 'none'; }}
-                      />
-                    </div>
-                  )}
-                </div>
-
-                {/* Release Date */}
-                <div className="anime-insert-form__field">
-                  <label className="anime-insert-form__label" htmlFor="release_date">Tanggal Rilis *</label>
-                  <input
-                    id="release_date"
-                    className="anime-insert-form__input"
-                    type="date"
-                    name="release_date"
-                    value={formData.release_date}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                {/* Rating (1-10) */}
-                <div className="anime-insert-form__field">
-                  <label className="anime-insert-form__label" htmlFor="rating">Rating Admin (Skala 1-10)</label>
-                  <input
-                    id="rating"
-                    className="anime-insert-form__input"
-                    type="number"
-                    name="rating"
-                    min="1"
-                    max="10"
-                    step="0.1"
-                    placeholder="Contoh: 9.0"
-                    value={formData.rating}
-                    onChange={handleChange}
-                  />
-                </div>
-
-                {/* URL Streaming / Download */}
-                <div className="anime-insert-form__field anime-insert-form__full-width">
-                  <label className="anime-insert-form__label" htmlFor="url">URL Streaming / Download</label>
-                  <input
-                    id="url"
-                    className="anime-insert-form__input"
-                    type="url"
-                    name="url"
-                    placeholder="Contoh: https://kusonime.com/solo-leveling-sub-indo/"
-                    value={formData.url}
-                    onChange={handleChange}
-                  />
-                </div>
-
-                {/* Total Episodes */}
-                <div className="anime-insert-form__field">
-                  <label className="anime-insert-form__label" htmlFor="total_episodes">Total Episode</label>
-                  <input
-                    id="total_episodes"
-                    className="anime-insert-form__input"
-                    type="number"
-                    name="total_episodes"
-                    placeholder="Contoh: 12"
-                    value={formData.total_episodes}
-                    onChange={handleChange}
-                  />
-                </div>
-
-                {/* MyAnimeList Score */}
-                <div className="anime-insert-form__field">
-                  <label className="anime-insert-form__label" htmlFor="mal_score">Score MAL</label>
-                  <input
-                    id="mal_score"
-                    className="anime-insert-form__input"
-                    type="number"
-                    name="mal_score"
-                    step="0.01"
-                    placeholder="Contoh: 8.45"
-                    value={formData.mal_score}
-                    onChange={handleChange}
-                  />
-                </div>
-
-                {/* Initial Click Count */}
-                <div className="anime-insert-form__field anime-insert-form__full-width">
-                  <label className="anime-insert-form__label" htmlFor="click_count">Click Count Awal</label>
-                  <input
-                    id="click_count"
-                    className="anime-insert-form__input"
-                    type="number"
-                    name="click_count"
-                    placeholder="0"
-                    value={formData.click_count}
-                    onChange={handleChange}
-                  />
-                </div>
-
-                {/* Genre Selections */}
-                <div className="anime-insert-form__field anime-insert-form__full-width">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                    <label className="anime-insert-form__label" style={{ margin: 0 }}>
-                      Pilih Genre ({formData.selected_genres.length} dipilih)
-                    </label>
-                    <span style={{ fontSize: '0.8rem', color: '#666' }}>Klik untuk memilih</span>
-                  </div>
-
-                  <div className="anime-insert-form__genres-container">
-                    {genresList.map(genre => {
-                      const isSelected = formData.selected_genres.includes(genre.name);
-                      return (
-                        <button
-                          type="button"
-                          key={genre.id || genre.name}
-                          onClick={() => handleGenreToggle(genre.name)}
-                          className={`anime-insert-form__genre-tag ${isSelected ? 'anime-insert-form__genre-tag--selected' : ''}`}
-                          style={{ border: 'none', outline: 'none' }}
-                        >
-                          {isSelected ? `✓ ${genre.name}` : `+ ${genre.name}`}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Input tambahan jika ingin tambah genre baru */}
-                  <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
-                    <input
-                      type="text"
-                      placeholder="Tambah genre baru jika belum ada..."
-                      value={newGenreInput}
-                      onChange={(e) => setNewGenreInput(e.target.value)}
-                      className="anime-insert-form__input"
-                      style={{ flex: 1, padding: '0.5rem 0.8rem', fontSize: '0.9rem' }}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          handleAddNewGenre(e);
-                        }
-                      }}
-                    />
-                    <button
-                      type="button"
-                      onClick={handleAddNewGenre}
-                      className="anime-insert-form__cancel-btn"
-                    >
-                      + Tambah Genre
-                    </button>
-                  </div>
-                </div>
-
-                {/* Season & Year */}
-                <div className="anime-insert-form__field">
-                  <label className="anime-insert-form__label" htmlFor="season">Musim (Season)</label>
-                  <select
-                    id="season"
-                    className="anime-insert-form__select"
-                    name="season"
-                    value={formData.season}
-                    onChange={handleChange}
-                  >
-                    {seasonOptions.map(s => (
-                      <option key={s} value={s}>{s}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="anime-insert-form__field">
-                  <label className="anime-insert-form__label" htmlFor="year">Tahun Rilis</label>
-                  <input
-                    id="year"
-                    className="anime-insert-form__input"
-                    type="number"
-                    name="year"
-                    min="1950"
-                    max="2100"
-                    placeholder="Contoh: 2024"
-                    value={formData.year}
-                    onChange={handleChange}
-                  />
-                </div>
-
-                {/* Note / Synopsis */}
-                <div className="anime-insert-form__field anime-insert-form__full-width">
-                  <label className="anime-insert-form__label" htmlFor="note">Sinopsis / Catatan Singkat</label>
-                  <textarea
-                    id="note"
-                    className="anime-insert-form__textarea"
-                    name="note"
-                    placeholder="Sinopsis singkat mengenai anime ini..."
-                    value={formData.note}
-                    onChange={handleChange}
-                  />
-                </div>
-
-                <div className="anime-insert-form__button-group">
-                  <button type="submit" className="anime-insert-form__submit-btn" disabled={loading}>
-                    {loading ? 'Menyimpan ke Database...' : 'Simpan Anime ke Database'}
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
-
-          {/* SIDEBAR COLUMN (Persis seperti Home, AnimeList, Genre) */}
-          <div className="side-column">
-            <div className="side-content">
-              <h2>Web Anime</h2>
-              <p>Kusonime</p>
-              <a href="https://kusonime.com/" target="_blank" rel="noopener noreferrer">
-                <img className="side-thumb" src="/gambar/kusonime.png" alt="Kusonime" />
-              </a>
-              <p>Otakudesu</p>
-              <a href="https://otakudesu.best/" target="_blank" rel="noopener noreferrer">
-                <img className="side-thumb" src="/gambar/otakudesu.png" alt="Otakudesu" />
-              </a>
+              </section>
+              <section className="jacob-form-section" aria-labelledby="anime-review-title">
+                <div className="jacob-section-heading"><h2 id="anime-review-title">Ulasan Jacob</h2><p>Tulis hal yang menarik, kekurangannya, dan siapa yang mungkin menyukai anime ini.</p></div>
+                <div className="jacob-field"><label htmlFor="jacob_review">Ulasan pribadi</label><textarea id="jacob_review" name="jacob_review" value={form.jacob_review} onChange={change} rows={7} maxLength={10000} placeholder="Apa pendapatmu setelah menontonnya?" /></div>
+                <label className="jacob-spoiler-option"><input type="checkbox" checked={form.review_spoiler} onChange={event => setForm(previous => ({ ...previous, review_spoiler: event.target.checked }))} />Ulasan mengandung spoiler</label><p className="jacob-review-help">Ulasan dengan spoiler ditutup sampai pengunjung memilih untuk membukanya.</p>
+              </section>
+              <section className="jacob-form-section" aria-labelledby="anime-genre-title">
+                <div className="jacob-section-heading"><h2 id="anime-genre-title">Genre <span>{form.selected_genres.length} dipilih</span></h2><p>Pilih semua genre yang sesuai.</p></div>
+                <div className="jacob-genre-options">{genres.map(name => <label key={name} className="jacob-genre-option"><input type="checkbox" checked={form.selected_genres.includes(name)} onChange={() => toggleGenre(name)} /><span>{name}</span></label>)}</div>
+                <div className="jacob-add-genre"><label htmlFor="new-genre">Genre belum tersedia?</label><div className="jacob-inline-actions"><input id="new-genre" value={genreInput} maxLength={100} placeholder="Nama genre baru" onChange={event => setGenreInput(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addGenre(); } }} /><button className="jacob-button" type="button" onClick={addGenre} disabled={!genreInput.trim()}><Plus size={16} />Tambah</button></div></div>
+              </section>
+              <section className="jacob-form-section" aria-labelledby="anime-season-title">
+                <div className="jacob-section-heading"><h2 id="anime-season-title">Musim rilis</h2><p>Tambahkan satu atau beberapa musim penayangan.</p></div>
+                <div className="jacob-season-picker"><div className="jacob-field"><label htmlFor="season">Musim</label><select id="season" value={season} onChange={event => setSeason(event.target.value)}>{SEASONS.map(name => <option key={name}>{name}</option>)}</select></div><div className="jacob-field"><label htmlFor="year">Tahun</label><input id="year" type="number" min="1900" max="2100" value={year} onChange={event => setYear(event.target.value)} /></div><button type="button" className="jacob-button" onClick={addSeason}><Plus size={16} />Tambahkan</button></div>
+                <div className="jacob-selected-seasons">{form.selected_seasons.length ? form.selected_seasons.map(item => <span key={`${item.season}-${item.year}`}>{item.season} {item.year}<button type="button" aria-label={`Hapus musim ${item.season} ${item.year}`} onClick={() => setForm(previous => ({ ...previous, selected_seasons: previous.selected_seasons.filter(entry => entry !== item) }))}><X size={14} /></button></span>) : <p>Belum ada musim yang dipilih.</p>}</div>
+              </section>
             </div>
-
-            {sideSeasons.length > 0 && (
-              <div className="side-content">
-                <h2>SEASONS ANIME</h2>
-                <div className="seasons-grid">
-                  {sideSeasons.map((season, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      className="season-button"
-                      onClick={() => navigate(`/?season=${encodeURIComponent(season)}`)}
-                    >
-                      {season}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {genresList.length > 0 && (
-              <div className="side-content">
-                <h2>GENRES ANIME</h2>
-                <div className="genres-grid">
-                  {genresList.slice(0, 24).map((genre) => (
-                    <button
-                      key={genre.id || genre.name}
-                      type="button"
-                      className="genre-button"
-                      onClick={() => navigate(`/?genre=${encodeURIComponent(genre.name)}`)}
-                    >
-                      {genre.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+            <aside className="jacob-form-section jacob-cover-section" aria-labelledby="anime-cover-title">
+              <div className="jacob-section-heading"><h2 id="anime-cover-title">Poster anime</h2></div>
+              <AnimePoster src={form.image} title={form.title ? `Poster ${form.title}` : "Pratinjau poster"} className="jacob-poster--preview" />
+              <div className="jacob-field"><label htmlFor="image">Path atau URL gambar</label><input id="image" name="image" value={form.image} onChange={change} placeholder="/gambar/SousounoFrieren.jpg" aria-describedby="image-help" /><small id="image-help">Gunakan gambar dari folder /gambar atau alamat gambar lengkap.</small></div>
+            </aside>
           </div>
-        </div>
-      </div>
-    </div>
+          <div className="jacob-editor-footer">{error && <div className="jacob-notice jacob-notice--error" role="alert">{error}</div>}<div className="jacob-editor-footer-actions"><span>{editing ? "Perubahan disimpan setelah kamu menekan tombol simpan." : "Periksa detail anime sebelum menyimpan."}</span><div className="jacob-inline-actions"><Link to="/jacob" className={`jacob-button ${saving ? "jacob-disabled-link" : ""}`} aria-disabled={saving} onClick={event => { if (saving) event.preventDefault(); }}>Batal</Link><button type="submit" className="jacob-button jacob-button--primary" disabled={saving}><Save size={16} />{saving ? "Menyimpan…" : editing ? "Simpan perubahan" : "Simpan anime"}</button></div></div></div>
+        </fieldset>
+      </form>
+    </>
   );
 }
-
-export default AnimeInsertForm;

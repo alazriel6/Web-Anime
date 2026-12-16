@@ -1,248 +1,163 @@
-/* ===== JACOB ADMIN PORTAL STYLES ===== */
-.jacob-portal-wrapper {
-  max-width: 600px;
-  margin: 3rem auto;
-  padding: 2.5rem;
-  background: rgba(18, 18, 24, 0.92);
-  border: 1px solid rgba(59, 130, 246, 0.3);
-  border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(59, 130, 246, 0.15);
-  backdrop-filter: blur(10px);
-  color: #fff;
+/* Jacob is a catalog workspace: quiet surfaces, readable rows, poster-led content. */
+.jacob-workspace, .jacob-login-page, .jacob-session-screen {
+  --j-bg: #f3f5f8;
+  --j-paper: #ffffff;
+  --j-ink: #202c3c;
+  --j-muted: var(--text-secondary);
+  --j-line: #e0e5ed;
+  --j-blue: #275cbd;
+  color: var(--j-ink);
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
   text-align: left;
-  font-family: Arial, sans-serif;
+  color-scheme: light;
+}
+.jacob-workspace *, .jacob-login-page *, .jacob-dialog * { box-sizing: border-box; }
+.jacob-workspace { min-height: 100vh; display: flex; background: var(--j-bg); }
+.jacob-sidebar { width: 218px; flex: 0 0 218px; padding: 32px 16px 0; background: #1c2b40; color: #c4cddd; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+.jacob-brand { display: flex; gap: 12px; align-items: center; padding: 0 12px 36px; font: 600 23px/1.2 "Bahnschrift", "Segoe UI", sans-serif; color: #fff; text-decoration: none; }
+.jacob-monogram { display: inline-grid; place-items: center; width: 37px; height: 41px; flex-shrink: 0; background: #3e6cc3; color: #fff; border-radius: 5px; font: 600 27px/1 "Bahnschrift", sans-serif; }
+.jacob-brand-caption { display: block; color: #9daec6; font: 10px/1.6 "Segoe UI", sans-serif; letter-spacing: .15em; margin-top: 4px; }
+.jacob-nav { display: grid; gap: 5px; }
+.jacob-nav a { display: flex; align-items: center; gap: 11px; padding: 11px 13px; color: #bdc9d9; text-decoration: none; border-radius: 5px; border-left: 3px solid transparent; font-weight: 500; }
+.jacob-nav a:hover { background: #25364e; color: #fff; }
+.jacob-nav a.active { color: #fff; background: #2c405e; border-left-color: #85a8ed; }
+.jacob-sidebar-bottom { margin-top: auto; padding-top: 40px; }
+.jacob-sidebar-bottom > a { color: #bdc9d9; display: flex; justify-content: space-between; text-decoration: none; padding: 16px 12px; font-size: 13px; }
+.jacob-account { display: flex; gap: 9px; align-items: center; border-top: 1px solid #344155; padding: 20px 6px 24px; }
+.jacob-avatar { display: grid; place-items: center; width: 33px; height: 33px; background: #34445c; color: #e1e7f0; border-radius: 50%; font-size: 12px; }
+.jacob-account strong { display: block; color: #fff; font-size: 13px; font-weight: 600; }
+.jacob-account div > span { display: block; font-size: 11px; color: #9fafc5; }
+.jacob-account button { margin-left: auto; border: 0; background: transparent; color: #bdc9d9; cursor: pointer; padding: 9px; display: grid; place-items: center; }
+.jacob-main { flex: 1; min-width: 0; }
+.jacob-topbar { height: 63px; border-bottom: 1px solid var(--j-line); background: var(--j-paper); padding: 0 40px; display: flex; justify-content: space-between; align-items: center; color: var(--j-muted); font-size: 12px; }
+.jacob-topbar span:first-child { font-weight: 600; color: #37465c; }
+.jacob-content { max-width: 1400px; padding: 37px 40px 40px; margin: 0 auto; }
+.jacob-eyebrow { display: block; color: var(--j-muted); font-size: 12px; font-weight: 650; letter-spacing: .13em; margin-bottom: 8px; }
+.jacob-page-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 27px; padding: 22px 24px; background: #fff; border: 1px solid var(--j-line); border-radius: 6px; }
+.jacob-page-header h1, .jacob-login-panel h1 { margin: 0; font: 600 30px/1.3 "Bahnschrift", "Segoe UI", sans-serif; letter-spacing: -.6px; color: var(--j-ink); overflow-wrap: anywhere; }
+.jacob-page-header p, .jacob-login-panel > p { color: var(--j-muted); font-size: 13px; margin: 8px 0 0; }
+.jacob-page-header > .jacob-button { flex-shrink: 0; }
+.jacob-count { display: inline-block; font: 12px/1.5 Consolas, monospace; vertical-align: middle; background: #e6ebf2; color: #4f617a; padding: 2px 8px; border-radius: 4px; margin-left: 6px; letter-spacing: 0; }
+.jacob-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 39px; padding: 9px 14px; border: 1px solid #d4dce7; border-radius: 5px; background: #fff; color: #35465d; font: 600 12px/1.5 "Segoe UI", sans-serif; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.jacob-button:hover:not(:disabled) { background: #f1f4f8; border-color: #b6c4d6; }
+.jacob-button--primary { background: var(--j-blue, #275cbd); border-color: var(--j-blue, #275cbd); color: #fff; }
+.jacob-button--primary:hover:not(:disabled) { background: #204fa5; border-color: #204fa5; }
+.jacob-button--danger { background: #bc3737; border-color: #bc3737; color: #fff; }
+.jacob-button--danger:hover:not(:disabled) { background: #a72d2d; border-color: #a72d2d; }
+.jacob-workspace button:disabled, .jacob-login-page button:disabled, .jacob-dialog button:disabled, .jacob-disabled-link { opacity: .5; cursor: not-allowed; }
+.jacob-workspace :is(a, button, input, select, textarea):focus-visible, .jacob-login-page :is(a, button, input):focus-visible, .jacob-dialog button:focus-visible, .jacob-table-scroll:focus-visible { outline: 2px solid #4479d6; outline-offset: 3px; }
+.jacob-catalog { border: 1px solid var(--j-line); border-radius: 7px; background: var(--j-paper); overflow: hidden; }
+.jacob-toolbar { display: flex; gap: 10px; align-items: center; padding: 19px 22px; border-bottom: 1px solid var(--j-line); }
+.jacob-workspace input, .jacob-workspace select, .jacob-workspace textarea, .jacob-login-page input { border: 1px solid #d4dce7; border-radius: 5px; background: #fff; color: #26354a; font: 13px/1.5 "Segoe UI", Arial, sans-serif; min-height: 39px; padding: 9px 11px; min-width: 0; }
+.jacob-workspace input::placeholder, .jacob-workspace textarea::placeholder, .jacob-login-page input::placeholder { color: var(--text-secondary); }
+.jacob-toolbar select { max-width: 210px; font-size: 12px; padding-right: 24px; cursor: pointer; }
+.jacob-search { position: relative; flex: 1; min-width: 180px; margin-right: auto; max-width: 400px; }
+.jacob-search > svg { position: absolute; top: 11px; left: 12px; color: var(--text-secondary); pointer-events: none; }
+.jacob-search input { width: 100%; padding-left: 39px; padding-right: 35px; background: #fbfcfe; }
+.jacob-search button { position: absolute; top: 6px; right: 5px; border: 0; padding: 6px; background: transparent; color: var(--j-muted); cursor: pointer; display: grid; }
+.jacob-table-scroll { overflow-x: auto; }
+.jacob-table { border-collapse: collapse; width: 100%; min-width: 820px; text-align: left; table-layout: fixed; }
+.jacob-table th { background: #fafbfd; color: var(--text-secondary); font-size: 12px; font-weight: 600; padding: 12px 18px; border-bottom: 1px solid var(--j-line); }
+.jacob-table th:first-child { width: 34%; padding-left: 22px; }
+.jacob-table th:nth-child(2) { width: 22%; }
+.jacob-table th:nth-child(3) { width: 16%; }
+.jacob-table th:nth-child(4), .jacob-table th:nth-child(5) { width: 8%; }
+.jacob-table th:last-child { width: 100px; }
+.jacob-table td { padding: 14px 18px; border-bottom: 1px solid #ecf0f4; vertical-align: middle; font-size: 12px; }
+.jacob-table td:first-child { padding-left: 22px; }
+.jacob-table tbody tr:last-child td { border-bottom: 0; }
+.jacob-table tbody tr:hover { background: #fafcff; }
+.jacob-anime-cell { display: flex; align-items: center; gap: 13px; }
+.jacob-anime-cell > div:last-child { min-width: 0; }
+.jacob-poster { width: 39px; height: 54px; flex-shrink: 0; border-radius: 3px; background: #eaf0f6; color: var(--text-secondary); overflow: hidden; display: grid; place-items: center; }
+.jacob-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.jacob-anime-title { color: #26374e; text-decoration: none; font-size: 13px; font-weight: 600; line-height: 1.45; display: block; overflow-wrap: anywhere; }
+.jacob-anime-title:hover { color: var(--j-blue); text-decoration: underline; }
+.jacob-anime-genres { display: block; color: var(--text-secondary); font-size: 12px; margin-top: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jacob-season-label { color: var(--text-secondary); font-size: 12px; }
+.jacob-data { font-family: Consolas, monospace; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.jacob-score { color: #304f80; font-weight: 600; }
+.jacob-row-actions { display: flex; justify-content: flex-end; gap: 5px; }
+.jacob-table .anime-watch-inline { margin: 0; }
+.jacob-table .anime-watch-owner { display: none; }
+.jacob-table .anime-watch-description { gap: 5px; }
+.jacob-action-heading { text-align: right; }
+.jacob-icon-button { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 6px; border: 1px solid #e0e6ee; border-radius: 4px; background: #fff; color: var(--text-secondary); cursor: pointer; text-decoration: none; }
+.jacob-icon-button:hover:not(:disabled) { color: var(--j-blue); background: #edf3fc; border-color: #bccde8; }
+.jacob-icon-button--danger:hover:not(:disabled) { color: #b83232; background: #fff2f2; border-color: #ecc5c5; }
+.jacob-pagination { padding: 15px 22px; border-top: 1px solid var(--j-line); display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--j-muted); }
+.jacob-pagination > div { display: flex; align-items: center; gap: 14px; }
+.jacob-catalog-hint { font-size: 12px; color: var(--text-secondary); margin: 16px 0; }
+.jacob-empty { min-height: 300px; padding: 50px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--j-muted); }
+.jacob-empty h2 { margin: 16px 0 0; font-size: 18px; color: var(--j-ink); }
+.jacob-empty p { max-width: 440px; margin: 8px 0 20px; }
+.jacob-notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 15px; border: 1px solid; border-radius: 5px; margin: 0 0 20px; font-size: 13px; overflow-wrap: anywhere; }
+.jacob-notice--success { background: #edf7f1; border-color: #cbe7d7; color: #2a6848; }
+.jacob-notice--error { background: #fff2f2; border-color: #efcece; color: #a32f2f; }
+.jacob-notice > button { color: inherit; background: transparent; border: 0; cursor: pointer; display: grid; padding: 4px; }
+.jacob-dialog { border: 1px solid #dfe5ed; border-radius: 9px; padding: 28px; width: min(440px, calc(100vw - 32px)); color: #202c3c; font: 14px/1.6 "Segoe UI", sans-serif; text-align: left; box-shadow: 0 16px 60px #14243b25; }
+.jacob-dialog::backdrop { background: #15243a80; }
+.jacob-dialog-symbol { display: inline-grid; place-items: center; width: 44px; height: 44px; color: #b93434; background: #fff0f0; border-radius: 50%; }
+.jacob-dialog h2 { font-size: 21px; margin: 16px 0 8px; }
+.jacob-dialog p { color: var(--text-secondary); margin: 0 0 24px; overflow-wrap: anywhere; }
+.jacob-dialog p strong { color: #34445c; }
+.jacob-dialog-actions, .jacob-inline-actions { display: flex; align-items: center; gap: 10px; }
+.jacob-dialog-actions { justify-content: flex-end; }
+.jacob-back-link { display: inline-flex; align-items: center; gap: 7px; color: var(--text-secondary); text-decoration: none; font-size: 12px; }
+.jacob-back-link:hover { color: #275cbd; }
+.jacob-session-screen { min-height: 100vh; display: grid; place-items: center; background: var(--j-bg); }
+.jacob-login-page { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--j-bg); padding: 40px 20px; }
+.jacob-login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; color: #43546d; font-size: 13px; }
+.jacob-login-panel { width: 100%; max-width: 420px; padding: 36px; background: var(--j-paper); border: 1px solid var(--j-line); border-top: 3px solid var(--j-blue); border-radius: 6px; }
+.jacob-login-panel h1 { font-size: 27px; }
+.jacob-login-panel form { margin-top: 28px; }
+.jacob-fields { margin: 0; padding: 0; border: 0; min-width: 0; }
+.jacob-login-panel label { display: block; font-size: 12px; font-weight: 600; color: #3b4a60; margin-bottom: 7px; }
+.jacob-login-panel input { width: 100%; margin-bottom: 20px; }
+.jacob-password { position: relative; }
+.jacob-password input { padding-right: 95px; }
+.jacob-password button { position: absolute; right: 7px; top: 6px; padding: 5px 7px; font: 11px/1.7 "Segoe UI", sans-serif; border: 0; background: #f0f3f8; border-radius: 3px; color: var(--text-secondary); cursor: pointer; }
+.jacob-login-submit { width: 100%; justify-content: space-between; }
+.jacob-login-page > .jacob-back-link { margin-top: 24px; }
+.jacob-login-panel .jacob-notice { margin-top: 20px; }
+@media (min-width: 1600px) { .jacob-content { padding-top: 46px; } }
+@media (max-width: 1100px) { .jacob-sidebar { width: 190px; flex-basis: 190px; padding-inline: 12px; } .jacob-content { padding: 28px 24px; } .jacob-topbar { padding-inline: 24px; } .jacob-toolbar { flex-wrap: wrap; } .jacob-search { max-width: none; flex-basis: 100%; } .jacob-toolbar select { flex: 1; max-width: none; } }
+@media (max-width: 760px) {
+  .jacob-workspace { display: block; }
+  .jacob-sidebar { width: 100%; height: auto; position: static; padding: 17px 20px 12px; display: grid; grid-template-columns: 1fr auto; gap: 16px; }
+  .jacob-brand { padding: 0; font-size: 20px; }
+  .jacob-monogram { height: 35px; width: 32px; font-size: 24px; }
+  .jacob-brand-caption { font-size: 12px; margin-top: 2px; }
+  .jacob-sidebar-bottom { padding: 0; margin: 0; grid-row: 1; grid-column: 2; display: flex; align-items: center; }
+  .jacob-sidebar-bottom > a { padding: 8px; gap: 6px; font-size: 12px; }
+  .jacob-account { border: 0; padding: 0; }
+  .jacob-account > .jacob-avatar, .jacob-account > div { display: none; }
+  .jacob-nav { grid-column: 1 / -1; display: flex; gap: 8px; }
+  .jacob-nav a { padding: 9px 12px; font-size: 12px; }
+  .jacob-topbar { height: 43px; padding-inline: 20px; font-size: 12px; }
+  .jacob-content { padding: 26px 18px; }
+  .jacob-page-header { align-items: flex-start; flex-wrap: wrap; gap: 17px; margin-bottom: 22px; }
+  .jacob-page-header h1 { font-size: 26px; }
+  .jacob-page-header p { font-size: 12px; max-width: 330px; }
+  .jacob-toolbar { padding: 15px; gap: 8px; }
+  .jacob-toolbar select { width: 0; font-size: 12px; }
+  .jacob-pagination { padding: 14px 15px; gap: 10px; flex-wrap: wrap; }
+  .jacob-login-panel { padding: 29px 25px; }
 }
 
-.jacob-portal-header {
-  text-align: center;
-  margin-bottom: 2rem;
-  padding-bottom: 1.25rem;
-  border-bottom: 2px solid #3b82f6;
-}
-
-.jacob-badge {
-  display: inline-block;
-  background: linear-gradient(135deg, #1e3a8a, #2563eb);
-  color: #93c5fd;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  padding: 4px 12px;
-  border-radius: 20px;
-  margin-bottom: 0.75rem;
-  text-transform: uppercase;
-  border: 1px solid rgba(147, 197, 253, 0.3);
-}
-
-.jacob-portal-title {
-  font-size: 1.75rem;
-  font-weight: 800;
-  margin: 0.25rem 0;
-  color: #ffffff;
-  letter-spacing: 0.04em;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
-}
-
-.jacob-portal-subtitle {
-  font-size: 0.95rem;
-  color: #94a3b8;
-  margin: 0;
-}
-
-.jacob-form-group {
-  margin-bottom: 1.5rem;
-}
-
-.jacob-form-group label {
-  display: block;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: #cbd5e1;
-  margin-bottom: 0.5rem;
-}
-
-.jacob-input-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.jacob-input {
-  width: 100%;
-  padding: 0.85rem 1rem;
-  background: #0f172a;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  color: #fff;
-  font-size: 1rem;
-  outline: none;
-  transition: all 0.2s ease;
-  box-sizing: border-box;
-}
-
-.jacob-input:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
-  background: #111827;
-}
-
-.jacob-toggle-btn {
-  position: absolute;
-  right: 12px;
-  background: transparent;
-  border: none;
-  color: #94a3b8;
-  cursor: pointer;
-  font-size: 0.85rem;
-  padding: 4px 8px;
-}
-
-.jacob-toggle-btn:hover {
-  color: #3b82f6;
-}
-
-.jacob-btn-primary {
-  width: 100%;
-  padding: 0.95rem;
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  color: #fff;
-  font-size: 1.05rem;
-  font-weight: bold;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.25s ease;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
-  margin-top: 0.5rem;
-}
-
-.jacob-btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #1d4ed8, #1e40af);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.45);
-}
-
-.jacob-btn-primary:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.jacob-error-alert {
-  background: rgba(239, 68, 68, 0.15);
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  color: #fca5a5;
-  padding: 0.85rem 1rem;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  margin-bottom: 1.25rem;
-}
-
-.jacob-footer-note {
-  margin-top: 1.75rem;
-  padding-top: 1rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 0.8rem;
-  color: #64748b;
-  text-align: center;
-  line-height: 1.4;
-}
-
-/* ===== LOGGED IN DASHBOARD ===== */
-.jacob-dashboard-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1.25rem 1.75rem;
-  background: #0f172a;
-  border: 1px solid #1e293b;
-  border-radius: 10px;
-  margin-bottom: 1.5rem;
-}
-
-.jacob-user-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.jacob-user-avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.3rem;
-  font-weight: bold;
-}
-
-.jacob-user-details h3 {
-  margin: 0;
-  font-size: 1.15rem;
-  color: #fff;
-}
-
-.jacob-user-details span {
-  font-size: 0.85rem;
-  color: #10b981;
-  font-weight: 600;
-}
-
-.jacob-btn-logout {
-  padding: 8px 16px;
-  background: rgba(239, 68, 68, 0.15);
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  color: #fca5a5;
-  border-radius: 6px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.jacob-btn-logout:hover {
-  background: #dc2626;
-  color: #fff;
-  border-color: #dc2626;
-}
-
-.jacob-quick-actions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.jacob-action-card {
-  padding: 1.25rem;
-  background: #0f172a;
-  border: 1px solid #1e293b;
-  border-radius: 8px;
-  text-decoration: none;
-  color: #fff;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  transition: all 0.2s ease;
-  cursor: pointer;
-}
-
-.jacob-action-card:hover {
-  border-color: #3b82f6;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
-}
-
-.jacob-action-card h4 {
-  margin: 0;
-  font-size: 1.05rem;
-  color: #93c5fd;
-}
-
-.jacob-action-card p {
-  margin: 0;
-  font-size: 0.85rem;
-  color: #94a3b8;
-}
-
+/* Admin uses the same site header, content width and footer as the public catalog. */
+.jacob-workspace--integrated { display: block; max-width: 1248px; margin: 0 auto; min-height: 0; padding: 0 24px; background: transparent; }
+.jacob-workspace--integrated .jacob-content { padding: 32px 0 44px; max-width: none; }
+.jacob-admin-bar { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 0 16px; background: #fff; border-bottom: 1px solid #dfe5ee; min-height: 61px; }
+.jacob-admin-tabs { display: flex; gap: 25px; align-items: center; }
+.jacob-admin-tabs a { display: inline-flex; align-items: center; gap: 7px; padding: 21px 0 18px; border-bottom: 2px solid transparent; color: var(--text-secondary); text-decoration: none; font-size: 12px; }
+.jacob-admin-tabs a.active { color: #275cbd; border-color: #275cbd; font-weight: 600; }
+.jacob-admin-account { display: flex; align-items: center; gap: 13px; font-size: 12px; color: var(--text-secondary); }
+.jacob-admin-account small { margin-left: 7px; padding: 3px 6px; border: 1px solid #dbe3ef; border-radius: 3px; color: var(--text-secondary); font-size: 12px; }
+.jacob-admin-account button { display: grid; place-items: center; border: 0; background: transparent; padding: 7px; color: var(--text-secondary); cursor: pointer; }
+.jacob-login-page { min-height: calc(100vh - 180px); background: transparent; }
+.jacob-session-screen { min-height: 350px; }
+.jacob-catalog-hint, .jacob-back-link { padding: 8px 10px; background: #fff; border-radius: 4px; }
+@media (max-width: 760px) { .jacob-workspace--integrated { padding: 0 18px; } .jacob-workspace--integrated .jacob-content { padding-top: 27px; } .jacob-admin-tabs { gap: 18px; } .jacob-admin-tabs a { font-size: 12px; } .jacob-admin-account { gap: 7px; } .jacob-admin-account small { display: none; } }

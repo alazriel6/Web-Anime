@@ -4,6 +4,8 @@ import dotenv from "dotenv";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import pool from "./db.js";
+import { createAnimeAdminRouter } from "./animeAdmin.js";
+import { pathToFileURL } from "node:url";
 
 dotenv.config();
 const app = express();
@@ -232,14 +234,27 @@ app.get("/api/anime", async (req, res) => {
         a.total_episodes,
         a.mal_score,
         a.click_count,
+        COALESCE(j.watch_status, 'untracked') AS watch_status,
+        COALESCE(j.watched_episodes, 0) AS watched_episodes,
+        j.studio,
+        j.anime_type,
+        j.duration_minutes,
+        COALESCE(j.featured, FALSE) AS featured,
+        COALESCE(j.banner_image, '') AS banner_image,
+        COALESCE(j.banner_position_x, 50) AS banner_position_x,
+        COALESCE(j.banner_position_y, 50) AS banner_position_y,
+        COALESCE(j.banner_zoom, 1) AS banner_zoom,
+        LEFT(j.synopsis, 360) AS synopsis_excerpt,
+        COALESCE(LENGTH(TRIM(j.jacob_review)) > 0, FALSE) AS has_review,
         ARRAY_AGG(DISTINCT g.name) AS genres,
         ARRAY_AGG(DISTINCT CONCAT(s.season, ' ', s.year)) FILTER (WHERE s.id IS NOT NULL) AS seasons
       FROM anime a
+      LEFT JOIN anime_journal j ON j.anime_id = a.id
       LEFT JOIN anime_genres ag ON a.id = ag.anime_id
       LEFT JOIN genres g ON ag.genre_id = g.id
       LEFT JOIN anime_seasons asn ON a.id = asn.anime_id
       LEFT JOIN seasons s ON asn.season_id = s.id
-      GROUP BY a.id
+      GROUP BY a.id, j.anime_id
       ORDER BY a.id;
     `);
     res.json(result.rows);
@@ -343,127 +358,8 @@ app.post("/api/seasons", verifyAdmin, async (req, res) => {
   }
 });
 
-app.post("/api/anime", verifyAdmin, async (req, res) => {
-  try {
-    const {
-      title,
-      image,
-      release_date,
-      rating,
-      note,
-      url,
-      total_episodes,
-      mal_score,
-      click_count,
-      selected_genres,
-      season,
-      year,
-    } = req.body;
+app.use("/api/anime", createAnimeAdminRouter(pool, verifyAdmin));
 
-    if (!title || !release_date) {
-      return res.status(400).json({ error: "Title and release_date are required" });
-    }
-
-    const genreNames = Array.isArray(selected_genres)
-      ? selected_genres
-          .map((genre) => String(genre).trim())
-          .filter(Boolean)
-      : [];
-
-    const seasonName = season ? String(season).trim() : null;
-    const seasonYear = year ? Number(year) : null;
-
-    await pool.query("BEGIN");
-
-    const animeResult = await pool.query(`
-      INSERT INTO anime (
-        title,
-        image,
-        release_date,
-        rating,
-        note,
-        url,
-        total_episodes,
-        mal_score,
-        click_count
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-      RETURNING id
-    `, [
-      title,
-      image || "/default-image.png",
-      release_date,
-      rating === "" || rating === null || rating === undefined ? null : Number(rating),
-      note || "",
-      url || "",
-      total_episodes === "" || total_episodes === null || total_episodes === undefined ? null : Number(total_episodes),
-      mal_score === "" || mal_score === null || mal_score === undefined ? 0 : Number(mal_score),
-      click_count === "" || click_count === null || click_count === undefined ? 0 : Number(click_count),
-    ]);
-
-    const animeId = animeResult.rows[0].id;
-
-    for (const genreName of genreNames) {
-      let genreResult = await pool.query(`
-        SELECT id FROM genres WHERE name = $1
-      `, [genreName]);
-
-      if (genreResult.rows.length === 0) {
-        genreResult = await pool.query(`
-          INSERT INTO genres (name)
-          VALUES ($1)
-          RETURNING id
-        `, [genreName]);
-      }
-
-      const genreId = genreResult.rows[0].id;
-
-      await pool.query(`
-        INSERT INTO anime_genres (anime_id, genre_id)
-        VALUES ($1, $2)
-        ON CONFLICT (anime_id, genre_id) DO NOTHING
-      `, [animeId, genreId]);
-    }
-
-    if (seasonName && Number.isFinite(seasonYear)) {
-      let seasonResult = await pool.query(`
-        SELECT id FROM seasons WHERE season = $1 AND year = $2
-      `, [seasonName, seasonYear]);
-
-      if (seasonResult.rows.length === 0) {
-        seasonResult = await pool.query(`
-          INSERT INTO seasons (season, year)
-          VALUES ($1, $2)
-          RETURNING id
-        `, [seasonName, seasonYear]);
-      }
-
-      const seasonId = seasonResult.rows[0].id;
-
-      await pool.query(`
-        INSERT INTO anime_seasons (anime_id, season_id)
-        VALUES ($1, $2)
-        ON CONFLICT (anime_id, season_id) DO NOTHING
-      `, [animeId, seasonId]);
-    }
-
-    await pool.query("COMMIT");
-
-    res.status(201).json({
-      success: true,
-      message: "Anime inserted successfully",
-      anime_id: animeId,
-      genres: genreNames,
-      season: seasonName,
-      year: seasonYear,
-    });
-  } catch (err) {
-    await pool.query("ROLLBACK");
-    console.error("Error inserting anime:", err);
-    res.status(500).json({ error: "Failed to insert anime", details: err.message });
-  }
-});
-
-// ✅ Update click count anime
 app.post("/api/anime/:id/click", async (req, res) => {
   try {
     const { id } = req.params;
@@ -512,6 +408,16 @@ app.get("/api/trending", async (req, res) => {
   }
 });
 
-app.listen(process.env.PORT, () => {
-  console.log(`Server running on port ${process.env.PORT}`);
-});
+export { app };
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  const port = process.env.PORT || 5000;
+  app.listen(port, error => {
+    if (error) {
+      console.error(`Server gagal dijalankan pada port ${port}:`, error.message);
+      process.exitCode = 1;
+      return;
+    }
+    console.log(`Server running on port ${port}`);
+  });
+}

@@ -1,229 +1,71 @@
-/* ============================================
-   ANIME INSERT FORM STYLES
-   Matches Main Content layout (1200px container, flex: 3)
-   ============================================ */
-
-/* ===== INSERT PAGE WRAPPER ===== */
-.anime-insert-page {
-  flex: 3;
-  width: 100%;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-/* ===== CONTAINER STYLES ===== */
-.anime-insert-form {
-  width: 100%;
-  padding: 24px 28px;
-  background: #ffffff;
-  border-radius: 6px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-  font-family: Arial, sans-serif;
-  box-sizing: border-box;
-}
-
-/* ===== FORM HEADER ===== */
-.anime-insert-form__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  padding-bottom: 12px;
-  border-bottom: 2px solid #3b82f6;
-}
-
-.anime-insert-form__title {
-  font-size: 1.4rem;
-  font-weight: bold;
-  color: #111;
-  margin: 0;
-}
-
-/* ===== FORM GRID LAYOUT ===== */
-.anime-insert-form__body {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-}
-
-@media (max-width: 650px) {
-  .anime-insert-form__body {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-}
-
-/* ===== FORM FIELD STYLES ===== */
-.anime-insert-form__field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.anime-insert-form__label {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #333;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.anime-insert-form__input,
-.anime-insert-form__textarea,
-.anime-insert-form__select {
-  width: 100%;
-  padding: 10px 14px;
-  font-size: 0.95rem;
-  font-family: inherit;
-  color: #222;
-  background-color: #fafafa;
-  border: 1.5px solid #d1d5db;
-  border-radius: 6px;
-  transition: all 0.25s ease;
-  outline: none;
-  box-sizing: border-box;
-}
-
-/* Focus state */
-.anime-insert-form__input:focus,
-.anime-insert-form__textarea:focus,
-.anime-insert-form__select:focus {
-  background-color: #fff;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-}
-
-/* ===== TEXTAREA STYLES ===== */
-.anime-insert-form__textarea {
-  min-height: 100px;
-  resize: vertical;
-}
-
-/* ===== SELECT DROPDOWN STYLES ===== */
-.anime-insert-form__select {
-  cursor: pointer;
-}
-
-/* ===== BUTTON STYLES ===== */
-.anime-insert-form__button-group {
-  grid-column: span 2;
-  margin-top: 10px;
-  display: flex;
-  gap: 12px;
-}
-
-@media (max-width: 650px) {
-  .anime-insert-form__button-group {
-    grid-column: span 1;
-  }
-}
-
-.anime-insert-form__submit-btn {
-  flex: 1;
-  padding: 12px 24px;
-  font-size: 1rem;
-  font-weight: bold;
-  color: #fff;
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.25s ease;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  box-shadow: 0 3px 6px rgba(37, 99, 235, 0.25);
-}
-
-.anime-insert-form__submit-btn:hover {
-  transform: translateY(-2px);
-  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
-  box-shadow: 0 5px 12px rgba(37, 99, 235, 0.35);
-}
-
-.anime-insert-form__submit-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none;
-}
-
-.anime-insert-form__cancel-btn {
-  padding: 8px 14px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #2563eb;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.anime-insert-form__cancel-btn:hover {
-  background: #dbeafe;
-  color: #1d4ed8;
-}
-
-/* ===== GENRE TAGS ===== */
-.anime-insert-form__genres-container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  max-height: 200px;
-  overflow-y: auto;
-  padding: 8px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-}
-
-.anime-insert-form__genre-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 12px;
-  background-color: #e2e8f0;
-  color: #334155;
-  border-radius: 20px;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  user-select: none;
-}
-
-.anime-insert-form__genre-tag:hover {
-  background-color: #cbd5e1;
-}
-
-.anime-insert-form__genre-tag--selected {
-  background: linear-gradient(135deg, #2563eb, #3b82f6);
-  color: #fff;
-  font-weight: 600;
-  box-shadow: 0 2px 5px rgba(37, 99, 235, 0.25);
-}
-
-/* ===== UTILITY CLASSES ===== */
-.anime-insert-form__full-width {
-  grid-column: span 2;
-}
-
-@media (max-width: 650px) {
-  .anime-insert-form__full-width {
-    grid-column: auto;
-  }
-}
-
-@media (max-width: 480px) {
-  .anime-insert-form {
-    padding: 16px 12px;
-  }
-
-  .anime-insert-form__header {
-    margin-bottom: 14px;
-    padding-bottom: 8px;
-  }
-
-  .anime-insert-form__title {
-    font-size: 1.2rem;
-  }
-}
+.jacob-editor-header { margin-top: 23px; }
+.jacob-required-note { color: var(--j-muted); font-size: 12px; white-space: nowrap; }
+.jacob-editor-grid { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 23px; align-items: start; }
+.jacob-editor-sections { display: grid; gap: 22px; }
+.jacob-form-section { background: var(--j-paper); border: 1px solid var(--j-line); border-radius: 7px; padding: 24px; min-width: 0; }
+.jacob-section-heading { padding-bottom: 19px; margin-bottom: 22px; border-bottom: 1px solid #edf0f5; }
+.jacob-section-heading h2 { font-size: 14px; font-weight: 650; color: #30405a; margin: 0; }
+.jacob-section-heading h2 span { margin-left: 8px; font-size: 12px; color: var(--text-secondary); font-weight: 400; }
+.jacob-section-heading p { margin: 5px 0 0; font-size: 12px; color: var(--text-secondary); }
+.jacob-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 18px; }
+.jacob-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.jacob-field--wide { grid-column: 1 / -1; }
+.jacob-field label, .jacob-add-genre > label { color: #4a5a71; font-size: 12px; font-weight: 600; }
+.jacob-field label > span { color: var(--text-secondary); font-weight: 400; float: right; font-size: 12px; }
+.jacob-field input, .jacob-field select, .jacob-field textarea { width: 100%; }
+.jacob-field textarea { resize: vertical; min-height: 120px; }
+.jacob-field small { color: var(--text-secondary); font-size: 12px; line-height: 1.6; }
+.jacob-cover-section { position: sticky; top: 24px; padding: 22px; }
+.jacob-poster--preview { width: 100%; height: auto; aspect-ratio: 2 / 3; margin-bottom: 23px; border-radius: 4px; }
+.jacob-poster--preview > svg { width: 35px; height: 35px; }
+.jacob-banner-field { margin-top: 18px; }
+.jacob-banner-preview { margin-top: 16px; width: 100%; height: auto; aspect-ratio: 16 / 7; border: 1px solid #dce3ed; border-radius: 4px; }
+.jacob-banner-resolution { display: flex; flex-direction: column; gap: 5px; margin: 10px 0 0; color: #33475f; font-size: 12px; line-height: 1.6; }
+.jacob-banner-resolution strong { color: #18283d; font-weight: 600; }
+.jacob-banner-preview-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 20px 0 10px; font-size: 12px; font-weight: 600; color: #33475f; }
+.jacob-banner-preview-toolbar > div { display: flex; gap: 3px; padding: 2px; border: 1px solid #d4dce7; border-radius: 4px; }
+.jacob-banner-preview-toolbar button { padding: 6px 10px; border: 0; border-radius: 2px; background: transparent; color: #33475f; font-size: 12px; cursor: pointer; }
+.jacob-banner-preview-toolbar button[aria-pressed="true"] { background: #eaf1fb; color: #24528f; }
+.jacob-banner-positioner { position: relative; isolation: isolate; overflow: hidden; border: 1px solid #ccd7e5; border-radius: 4px; background: #e5edf8; touch-action: none; user-select: none; cursor: grab; }
+.jacob-banner-positioner--home { aspect-ratio: 2.6 / 1; }
+.jacob-banner-positioner--detail { aspect-ratio: 4.75 / 1; }
+.jacob-banner-positioner.is-dragging { cursor: grabbing; }
+.jacob-banner-positioner[aria-disabled="true"] { pointer-events: none; }
+.jacob-banner-positioner .anime-banner-artwork { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; }
+.jacob-banner-positioner--home .anime-spotlight-art img { height: 100%; object-fit: cover; }
+.jacob-banner-positioner--home .anime-spotlight-art img[data-wide="true"] { height: 75%; }
+.jacob-banner-positioner--home .anime-spotlight-art::after { background: linear-gradient(90deg, #f3f6fb 0%, rgb(243 246 251 / 94%) 30%, rgb(243 246 251 / 60%) 50%, transparent 76%); }
+.jacob-banner-positioner img { pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.jacob-banner-preview-copy { position: absolute; left: 4%; top: 25%; width: 51%; pointer-events: none; color: #18283d; }
+.jacob-banner-preview-copy > span { display: block; margin-bottom: 10px; font-size: 10px; font-weight: 600; letter-spacing: .06em; }
+.jacob-banner-preview-copy > strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 650 clamp(15px, 1.7vw, 25px)/1.2 "Bahnschrift", "Segoe UI", sans-serif; }
+.jacob-banner-drag-hint { position: absolute; bottom: 10px; right: 10px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border: 1px solid #d5dfec; border-radius: 3px; background: #fff; color: #33475f; font-size: 11px; pointer-events: none; }
+.jacob-banner-position-help { margin: 9px 0 16px; color: #526176; font-size: 12px; line-height: 1.6; }
+.jacob-banner-position-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 18px; align-items: center; }
+.jacob-banner-position-controls > label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #33475f; font-size: 12px; }
+.jacob-banner-position-controls output { color: #18283d; font-variant-numeric: tabular-nums; }
+.jacob-banner-position-controls input[type="range"] { flex-basis: 100%; width: 100%; margin: 0; padding: 0; min-height: 24px; border: 0; accent-color: #275cbd; cursor: pointer; }
+.jacob-banner-position-controls > button { justify-self: start; grid-column: 1 / -1; }
+@media (max-width: 480px) { .jacob-banner-position-controls { grid-template-columns: minmax(0, 1fr); } .jacob-banner-preview-copy > span { margin-bottom: 5px; font-size: 9px; } .jacob-banner-drag-hint { right: 6px; bottom: 6px; font-size: 10px; } }
+.jacob-cover-section input { font-size: 12px; }
+.jacob-genre-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 14px; }
+.jacob-genre-option { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-secondary); cursor: pointer; }
+.jacob-genre-option input { min-height: 0; width: 14px; height: 14px; margin: 0; accent-color: #275cbd; flex-shrink: 0; }
+.jacob-genre-option:has(input:checked) { color: #275cbd; font-weight: 600; }
+.jacob-add-genre { margin-top: 23px; padding-top: 18px; border-top: 1px solid #edf0f5; }
+.jacob-add-genre > label { display: block; margin-bottom: 8px; }
+.jacob-add-genre input { flex: 1; width: 100%; }
+.jacob-season-picker { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 12px; }
+.jacob-selected-seasons { margin-top: 17px; display: flex; flex-wrap: wrap; gap: 8px; }
+.jacob-selected-seasons > span { display: inline-flex; gap: 9px; align-items: center; padding: 5px 8px 5px 11px; font-size: 12px; color: #46638d; background: #edf2fa; border-radius: 4px; }
+.jacob-selected-seasons button { display: grid; place-items: center; padding: 3px; border: 0; background: transparent; color: var(--text-secondary); cursor: pointer; }
+.jacob-selected-seasons p { color: var(--text-secondary); font-size: 12px; margin: 0; }
+.jacob-editor-footer { margin-top: 25px; border: 1px solid #dce3ed; border-radius: 5px; padding: 18px; background: #fff; }
+.jacob-editor-footer-actions { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.jacob-editor-footer-actions > span { font-size: 12px; color: var(--text-secondary); }
+.jacob-spoiler-option { display: flex; align-items: center; gap: 8px; margin-top: 18px; color: #3e4e64; font-size: 13px; cursor: pointer; }
+.jacob-spoiler-option input { min-height: 0; width: 15px; height: 15px; accent-color: #275cbd; margin: 0; }
+.jacob-review-help { margin: 7px 0 0; color: #526176; font-size: 12px; line-height: 1.7; }
+@media (max-width: 1200px) { .jacob-editor-grid { grid-template-columns: minmax(0, 1fr) 230px; gap: 18px; } .jacob-form-section { padding: 21px; } .jacob-genre-options { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 980px) { .jacob-editor-grid { grid-template-columns: minmax(0, 1fr); } .jacob-cover-section { position: static; } .jacob-poster--preview { max-width: 170px; } }
+@media (max-width: 560px) { .jacob-form-grid { grid-template-columns: 1fr; } .jacob-season-picker { grid-template-columns: 1fr 1fr; } .jacob-season-picker > button { grid-column: 1 / -1; } .jacob-editor-footer-actions { align-items: stretch; flex-direction: column; gap: 12px; } .jacob-editor-footer-actions .jacob-inline-actions > * { flex: 1; } .jacob-form-section { padding: 19px; } .jacob-genre-options { gap: 13px 10px; } .jacob-genre-option { font-size: 12px; } }

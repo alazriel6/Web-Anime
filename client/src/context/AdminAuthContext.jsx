@@ -39,7 +39,7 @@ export function AdminAuthProvider({ children }) {
       const res = await authFetch("/admin/me", { method: "GET" });
       if (res.ok) {
         const data = await res.json();
-        if (data.authenticated && data.user) {
+        if (data.authenticated && data.user?.role === "admin") {
           setAdminUser(data.user);
           setIsAuthenticated(true);
           return true;
@@ -48,7 +48,7 @@ export function AdminAuthProvider({ children }) {
       setAdminUser(null);
       setIsAuthenticated(false);
       return false;
-    } catch (err) {
+    } catch {
       setAdminUser(null);
       setIsAuthenticated(false);
       return false;
@@ -72,6 +72,9 @@ export function AdminAuthProvider({ children }) {
       const data = await res.json();
       if (!res.ok || !data.success) {
         throw new Error(data.error || "Login gagal");
+      }
+      if (data.user?.role !== "admin") {
+        throw new Error("Akses pengelolaan hanya tersedia untuk admin.");
       }
 
       setAdminUser(data.user);
@@ -99,6 +102,7 @@ export function AdminAuthProvider({ children }) {
       value={{
         adminUser,
         isAuthenticated,
+        isAdmin: isAuthenticated && adminUser?.role === "admin",
         loading,
         login,
         logout,
@@ -110,6 +114,8 @@ export function AdminAuthProvider({ children }) {
   );
 }
 
+// The provider and hook intentionally share this small auth module.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAdminAuth() {
   const context = useContext(AdminAuthContext);
   if (!context) {
