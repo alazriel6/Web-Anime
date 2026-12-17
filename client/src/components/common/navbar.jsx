@@ -1,12 +1,12 @@
 import { useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Settings2, Menu, X } from "lucide-react";
-import { useAdminAuth } from "../../context/AdminAuthContext.jsx";
+import useIsAdmin from "../../hooks/useIsAdmin.js";
 import AnimeSearch from "./AnimeSearch.jsx";
 import "../../styles/navbar.css";
 
 export default function Navbar() {
-  const { isAdmin } = useAdminAuth();
+  const isAdmin = useIsAdmin();
   const [open, setOpen] = useState(false);
   const menuToggle = useRef(null);
   const { pathname } = useLocation();

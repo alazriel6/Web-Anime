@@ -3,6 +3,7 @@ import { ArrowUpRight, CalendarDays, Pencil, Star } from "lucide-react";
 import { externalAnimeUrl, formatReleaseDate, recordAnimeClick } from "../lib/anime.js";
 import AnimePoster from "./AnimePoster.jsx";
 import AnimeWatchStatus from "./AnimeWatchStatus.jsx";
+import useIsAdmin from "../hooks/useIsAdmin.js";
 
 function AnimeRatings({ anime }) {
   return <div className="collection-ratings"><span><Star size={13} /><strong>{Number(anime.rating) > 0 ? Number(anime.rating).toFixed(1) : "—"}</strong><small>Jacob</small></span><span className="collection-mal"><strong>{Number(anime.mal_score) > 0 ? Number(anime.mal_score).toFixed(2) : "—"}</strong><small>MAL</small></span></div>;
@@ -13,7 +14,8 @@ function OpenAnimeLink({ anime }) {
   return url ? <a href={url} target="_blank" rel="noopener noreferrer" onClick={() => recordAnimeClick(anime.id)} className="collection-open-anime">Buka anime<ArrowUpRight size={14} /></a> : null;
 }
 
-export function AnimeListCard({ anime, isAdmin }) {
+export function AnimeListCard({ anime }) {
+  const isAdmin = useIsAdmin();
   return (
     <article className="collection-anime-card">
       <Link className="collection-poster-link" to={`/anime/${anime.id}`} aria-label={`Detail ${anime.title}`}><AnimePoster src={anime.image} title={`Poster ${anime.title}`} className="collection-poster" /></Link>
@@ -30,7 +32,8 @@ export function AnimeListCard({ anime, isAdmin }) {
   );
 }
 
-export function AnimePosterCard({ anime, isAdmin }) {
+export function AnimePosterCard({ anime }) {
+  const isAdmin = useIsAdmin();
   return (
     <article className="collection-poster-card">
       <Link className="collection-grid-poster-link" to={`/anime/${anime.id}`} aria-label={`Detail ${anime.title}`}><AnimePoster src={anime.image} title={`Poster ${anime.title}`} className="collection-grid-poster" /></Link>

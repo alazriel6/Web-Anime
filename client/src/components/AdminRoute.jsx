@@ -1,9 +1,11 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { useAdminAuth } from "../context/AdminAuthContext.jsx";
+import useIsAdmin from "../hooks/useIsAdmin.js";
 import "../styles/jacobAdmin.css";
 
 export default function AdminRoute({ children }) {
-  const { isAdmin, loading } = useAdminAuth();
+  const { loading } = useAdminAuth();
+  const isAdmin = useIsAdmin();
   const location = useLocation();
 
   if (loading) {

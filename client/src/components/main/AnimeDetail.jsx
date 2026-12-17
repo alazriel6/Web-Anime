@@ -1,7 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, Pencil, Play, Star } from "lucide-react";
 import { externalAnimeUrl, formatReleaseDate, recordAnimeClick } from "../../lib/anime.js";
-import { useAdminAuth } from "../../context/AdminAuthContext.jsx";
+import useIsAdmin from "../../hooks/useIsAdmin.js";
 import AnimePoster from "../AnimePoster.jsx";
 import AnimeWatchStatus from "../AnimeWatchStatus.jsx";
 import CollectionState from "../common/CollectionState.jsx";
@@ -16,7 +16,7 @@ export default function AnimeDetail() {
 }
 
 function AnimeDetailContent({ id }) {
-  const { isAdmin } = useAdminAuth();
+  const isAdmin = useIsAdmin();
   const { anime, loading, error, notFound, reload } = useAnimeDetail(id);
 
   if (!anime && loading) return <AnimeDetailLoading />;

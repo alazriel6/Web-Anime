@@ -2,12 +2,14 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useAdminAuth } from "../context/AdminAuthContext.jsx";
+import useIsAdmin from "../hooks/useIsAdmin.js";
 import AdminLayout from "./AdminLayout.jsx";
 import AnimeCatalog from "./AnimeCatalog.jsx";
 import "../styles/jacobAdmin.css";
 
 export default function JacobAdmin() {
-  const { isAdmin, login, loading } = useAdminAuth();
+  const { login, loading } = useAdminAuth();
+  const isAdmin = useIsAdmin();
   const navigate = useNavigate();
   const location = useLocation();
   const [username, setUsername] = useState("jacob");

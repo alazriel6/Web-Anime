@@ -1,6 +1,5 @@
-import { createContext, useContext, useState, useEffect, useCallback } from "react";
-
-const AdminAuthContext = createContext(null);
+import { useContext, useState, useEffect, useCallback } from "react";
+import { AdminAuthContext, hasAdminSession } from "./adminSession.js";
 
 const API_BASE_CANDIDATES = [
   "/api",
@@ -102,7 +101,7 @@ export function AdminAuthProvider({ children }) {
       value={{
         adminUser,
         isAuthenticated,
-        isAdmin: isAuthenticated && adminUser?.role === "admin",
+        isAdmin: hasAdminSession({ isAuthenticated, adminUser, loading }),
         loading,
         login,
         logout,
