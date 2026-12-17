@@ -25,7 +25,7 @@ export default function AnimeBannerArtwork({ anime, className, onImageLoad, onIm
     {dimensions && !posterBackdrop && <span className="anime-banner-ambient" style={{ backgroundImage: `url(${JSON.stringify(displayImageUrl(artwork))})`, backgroundPosition: `${x}% ${y}%` }} />}
     {artwork && <img key={artwork} src={displayImageUrl(artwork)} alt="" fetchPriority="high"
     data-wide={dimensions && dimensions.width / dimensions.height > 3 ? "true" : undefined}
-    style={{ maxWidth: posterBackdrop ? undefined : dimensions?.width, maxHeight: posterBackdrop ? undefined : dimensions?.height, visibility: dimensions ? "visible" : "hidden", left: `${x}%`, top: `${y}%`, objectPosition: `${x}% ${y}%`, transformOrigin: `${x}% ${y}%`, transform: `translate(-${x}%, -${y}%) scale(${zoom})` }}
+    style={{ maxWidth: detail && !posterBackdrop ? dimensions?.width : undefined, maxHeight: detail && !posterBackdrop ? dimensions?.height : undefined, visibility: dimensions ? "visible" : "hidden", left: `${x}%`, top: `${y}%`, objectPosition: `${x}% ${y}%`, transformOrigin: `${x}% ${y}%`, transform: `translate(-${x}%, -${y}%) scale(${zoom})` }}
     onLoad={event => { const size = { src: artwork, width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight }; setLoaded(size); onImageLoad?.(size); }}
     onError={() => { setFailedImages(previous => [...previous, artwork]); onImageError?.(artwork); }} />}</div>;
 }

@@ -1,7 +1,7 @@
 .anime-spotlight { position: relative; margin-bottom: 36px; overflow: hidden; border: 1px solid #d5dfec; border-radius: 6px; background: #f3f6fb; color: #18283d; }
 .anime-spotlight-feature { position: relative; isolation: isolate; }
 .anime-spotlight-art { position: absolute; z-index: -1; inset: 0; overflow: hidden; justify-content: flex-end; background: #f3f6fb; }
-.anime-spotlight-art img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
+.anime-spotlight-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .anime-spotlight-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #f3f6fb 0%, rgb(243 246 251 / 99%) 26%, rgb(243 246 251 / 96%) 40%, rgb(243 246 251 / 86%) 54%, rgb(243 246 251 / 15%) 72%, transparent 85%); }
 .anime-spotlight-copy { position: relative; width: 56%; height: 400px; padding: 28px 0 28px 36px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
 .anime-spotlight-label { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; color: #28578e; font-size: 12px; line-height: 1.5; font-weight: 700; letter-spacing: .12em; }
@@ -45,7 +45,7 @@
   .anime-spotlight { margin-bottom: 28px; }
   .anime-spotlight-feature { padding-top: 170px; }
   .anime-spotlight-art { inset: 0 0 auto; height: 225px; }
-  .anime-spotlight-art img, .anime-spotlight-art img[data-wide="true"] { height: 100%; object-fit: contain; }
+  .anime-spotlight-art img { height: 100%; object-fit: cover; }
   .anime-spotlight-art::after { background: linear-gradient(180deg, transparent 40%, rgb(243 246 251 / 30%) 66%, #f3f6fb 100%); }
   .anime-spotlight-copy { width: 100%; height: 360px; padding: 16px 24px 24px; justify-content: flex-start; }
   .anime-spotlight-label { margin-bottom: 10px; }
