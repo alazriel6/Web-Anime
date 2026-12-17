@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import AnimePoster from "../AnimePoster.jsx";
+import AnimeNote from "../AnimeNote.jsx";
 import AnimeRatingBadge from "../AnimeRatingBadge.jsx";
 import AnimeBannerArtwork from "./AnimeBannerArtwork.jsx";
 import { externalAnimeUrl, recordAnimeClick } from "../../lib/anime.js";
@@ -21,7 +22,7 @@ export default function AnimeSpotlight({ anime, loading }) {
   if (loading) return <section className="anime-spotlight anime-spotlight--loading" aria-label="Sorotan anime" aria-busy="true"><div className="anime-spotlight-loading-copy"><span className="site-eyebrow">SOROTAN KOLEKSI</span><p role="status">Memuat pilihan anime…</p></div></section>;
   if (!current) return null;
 
-  const description = current.synopsis_excerpt?.trim() || current.note?.trim();
+  const description = current.synopsis_excerpt?.trim();
   const url = externalAnimeUrl(current.url);
   const season = current.seasons?.filter(Boolean)[0] || current.release_date?.slice(0, 4);
   const metadata = [season, current.anime_type, Number(current.total_episodes) > 0 ? `${current.total_episodes} episode` : null].filter(Boolean);
@@ -46,7 +47,7 @@ export default function AnimeSpotlight({ anime, loading }) {
           <span className="anime-spotlight-label">{featured.some(item => item.featured) ? "SOROTAN KOLEKSI" : "RATING TERTINGGI JACOB"}</span>
           <p className="anime-spotlight-meta">{metadata.map(item => <span key={item}>{item}</span>)}</p>
           <h2 title={current.title}>{current.title}</h2>
-          <p className="anime-spotlight-description">{description}</p>
+          {description ? <p className="anime-spotlight-description">{description}</p> : <AnimeNote note={current.note} />}
           <div className="anime-spotlight-rating">
             {Number(current.rating) > 0 && <AnimeRatingBadge score={current.rating} />}
             {Number(current.mal_score) > 0 && <span><strong>{Number(current.mal_score).toFixed(2)}</strong><span>MAL</span></span>}

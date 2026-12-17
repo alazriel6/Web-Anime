@@ -5,6 +5,7 @@ import AnimePoster from "./AnimePoster.jsx";
 import AnimeWatchStatus from "./AnimeWatchStatus.jsx";
 import useIsAdmin from "../hooks/useIsAdmin.js";
 import AnimeRatingBadge from "./AnimeRatingBadge.jsx";
+import AnimeNote from "./AnimeNote.jsx";
 
 function AnimeRatings({ anime }) {
   return <div className="collection-ratings"><AnimeRatingBadge score={anime.rating} /><span className="collection-mal"><strong>{Number(anime.mal_score) > 0 ? Number(anime.mal_score).toFixed(2) : "—"}</strong><small>MAL</small></span></div>;
@@ -24,7 +25,7 @@ export function AnimeListCard({ anime }) {
         <div className="collection-anime-topline"><span>{anime.seasons?.filter(Boolean).join(" · ") || anime.release_date?.slice(0, 4) || "Musim belum diketahui"}</span>{isAdmin && <Link to={`/anime-edit/${anime.id}`} className="collection-edit-link" title="Khusus admin" aria-label={`Edit ${anime.title}`}><Pencil size={13} />Edit</Link>}</div>
         <h2><Link to={`/anime/${anime.id}`}>{anime.title}</Link></h2>
         <div className="collection-anime-meta"><span><CalendarDays size={12} /><time dateTime={anime.release_date?.slice(0, 10)}>{formatReleaseDate(anime.release_date)}</time></span><span>{anime.total_episodes ?? "—"} episode</span></div>
-        {anime.note && <p className="collection-anime-note">{anime.note}</p>}
+        <AnimeNote note={anime.note} />
         <div className="collection-anime-tags">{anime.genres?.filter(Boolean).map(name => <Link key={name} to={`/?genre=${encodeURIComponent(name)}`}>{name}</Link>)}</div>
         <AnimeWatchStatus anime={anime} compact />
         <div className="collection-anime-bottom"><AnimeRatings anime={anime} /><div className="collection-detail-links"><Link className="collection-open-anime" to={`/anime/${anime.id}`}>{anime.has_review ? "Detail & ulasan" : "Lihat detail"}</Link><OpenAnimeLink anime={anime} /></div></div>
@@ -43,6 +44,7 @@ export function AnimePosterCard({ anime }) {
         <p className="collection-poster-card-meta">{[anime.release_date?.slice(0, 4), Number(anime.total_episodes) > 0 ? `${anime.total_episodes} episode` : ""].filter(Boolean).join(" · ") || "Rilis belum diketahui"}</p>
         <AnimeRatings anime={anime} />
         <AnimeWatchStatus anime={anime} compact />
+        <AnimeNote note={anime.note} />
         <div className="collection-poster-card-links"><OpenAnimeLink anime={anime} />{anime.has_review && <Link to={`/anime/${anime.id}`} className="collection-open-anime">Ulasan Jacob</Link>}{isAdmin && <Link to={`/anime-edit/${anime.id}`} className="collection-edit-link" aria-label={`Edit ${anime.title}`}><Pencil size={13} />Edit</Link>}</div>
       </div>
     </article>

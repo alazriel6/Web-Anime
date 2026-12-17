@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowUpRight, Pencil, Play } from "lucide-react";
 import { externalAnimeUrl, formatReleaseDate, recordAnimeClick } from "../../lib/anime.js";
 import useIsAdmin from "../../hooks/useIsAdmin.js";
 import AnimePoster from "../AnimePoster.jsx";
+import AnimeNote from "../AnimeNote.jsx";
 import AnimeRatingBadge from "../AnimeRatingBadge.jsx";
 import AnimeWatchStatus from "../AnimeWatchStatus.jsx";
 import CollectionState from "../common/CollectionState.jsx";
@@ -59,7 +60,7 @@ function AnimeDetailContent({ id }) {
         </div>
         <aside className="anime-detail-sections">
           <section className="anime-detail-section" aria-labelledby="watch-title"><h2 id="watch-title">Tontonan Jacob</h2><AnimeWatchStatus anime={anime} /><p className="anime-detail-watch-note">Status dan progres ini adalah catatan tontonan Jacob.</p></section>
-          {anime.note && <section className="anime-detail-section" aria-labelledby="collection-note-title"><h2 id="collection-note-title">Catatan singkat</h2><p className="anime-detail-prose">{anime.note}</p></section>}
+          {anime.note?.trim() && <section className="anime-detail-section" aria-labelledby="collection-note-title"><h2 id="collection-note-title">Catatan singkat</h2><AnimeNote note={anime.note} full /></section>}
           {isAdmin && <Link className="anime-detail-admin-note" to={`/anime-edit/${anime.id}`}><Pencil size={14} />Perbarui status, progres, atau ulasan</Link>}
         </aside>
       </div>

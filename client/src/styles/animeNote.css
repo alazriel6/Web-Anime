@@ -1,0 +1,6 @@
+.anime-note { display: flex; gap: 7px; margin: 12px 0; padding-left: 10px; border-left: 2px solid #9aaec7; color: #425770; max-width: 100%; }
+.anime-note > svg { flex-shrink: 0; margin-top: 4px; }
+.anime-note > p { margin: 0; font-size: 13px; font-style: italic; line-height: 1.7; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.anime-note--full > p { display: block; white-space: pre-wrap; }
+.collection-poster-card .anime-note { margin-bottom: 0; }
+.anime-spotlight-copy .anime-note { max-width: 440px; flex-shrink: 0; }
