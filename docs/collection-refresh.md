@@ -35,3 +35,5 @@ Mode `auto` menampilkan Sedang populer ketika sedikitnya tiga judul memiliki vie
 - Lighthouse Accessibility pada halaman lokal dengan data asli: 100 pada mobile 360px dan desktop 1280px.
 
 Test browser tidak menulis ke database. Audit otomatis tidak menggantikan pemeriksaan visual komposisi setiap gambar/banner yang dipilih admin.
+
+Perubahan lanjutan sesuai masukan: bagian Referensi anime dihapus. Sidebar kini mengikuti scroll halaman dengan tinggi penuh, sehingga semua panel dapat dijangkau tanpa scrollbar internal.
