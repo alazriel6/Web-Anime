@@ -43,7 +43,20 @@
 .collection-ratings .collection-mal { color: var(--text-muted); }
 .collection-open-anime { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; text-decoration: none; color: #214f83; }
 .collection-open-anime:hover { color: #173e6c; text-decoration: underline; }
-.collection-sidebar { display: grid; gap: 20px; position: sticky; top: 104px; align-self: start; max-height: calc(100dvh - 120px); overflow-y: auto; scrollbar-width: thin; scrollbar-gutter: stable; }
+.collection-sidebar { display: grid; gap: 20px; position: sticky; top: 104px; align-self: start; max-height: calc(100dvh - 120px); overflow-y: auto; padding-right: 8px; scrollbar-width: thin; scrollbar-gutter: stable; scrollbar-color: #b8c5d6 transparent; }
+.collection-sidebar:is(:hover, :focus-within) { scrollbar-color: #7b90ad transparent; }
+/* Keep the rail quiet and separate from the cards; remove Windows' arrow buttons. */
+@supports selector(::-webkit-scrollbar) {
+  .collection-sidebar { scrollbar-width: auto; scrollbar-color: auto; }
+  .collection-sidebar:is(:hover, :focus-within) { scrollbar-color: auto; }
+  .collection-sidebar::-webkit-scrollbar { width: 6px; }
+  .collection-sidebar::-webkit-scrollbar-track { background: transparent; }
+  .collection-sidebar::-webkit-scrollbar-thumb { background: #b8c5d6; border-radius: 8px; }
+  .collection-sidebar:is(:hover, :focus-within)::-webkit-scrollbar-thumb { background: #7b90ad; }
+  .collection-sidebar::-webkit-scrollbar-thumb:hover { background: #607999; }
+  .collection-sidebar::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+  .collection-sidebar::-webkit-scrollbar-corner { background: transparent; }
+}
 .collection-page:has(.collection-list-toolbar) .collection-sidebar { margin-top: 50px; }
 .collection-panel { padding: 22px; background: #fff; border: 1px solid #e0e6ee; border-radius: 6px; }
 .collection-panel h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 18px; color: #415773; font-size: 13px; font-weight: 650; }
