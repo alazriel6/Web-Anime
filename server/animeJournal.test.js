@@ -30,8 +30,8 @@ test("rejects invalid status, progress, spoiler flags, formats, and trailer URLs
 });
 
 test("older clients preserve the journal; explicit empty values clear selected fields", () => {
-  const previous = { watch_status: "watching", watched_episodes: 6, synopsis: "Story", jacob_review: "Review", review_spoiler: true, studio: "Studio", anime_type: "TV", duration_minutes: 24, trailer_url: "https://example.com/trailer", featured: true, banner_image: "/gambar/banner.jpg", banner_position_x: 50, banner_position_y: 50, banner_zoom: 1 };
-  assert.deepEqual(validateJournal({}, 12, previous), previous);
+  const previous = { watch_status: "watching", watched_episodes: 6, synopsis: "Story", jacob_review: "Review", review_spoiler: true, studio: "Studio", anime_type: "TV", duration_minutes: 24, trailer_url: "https://example.com/trailer", featured: true, banner_image: "/gambar/banner.jpg", banner_position_x: 50, banner_position_y: 50, banner_zoom: 1, mal_id: null, metadata_source_url: "" };
+  assert.deepEqual(validateJournal({}, 12, previous), { ...previous, detail_banner_image: '', detail_banner_position_x: 50, detail_banner_position_y: 50, detail_banner_zoom: 1 });
   const cleared = validateJournal({ synopsis: "", jacob_review: "", review_spoiler: false, duration_minutes: "", trailer_url: "" }, 12, previous);
   assert.equal(cleared.watch_status, "watching");
   assert.equal(cleared.watched_episodes, 6);
@@ -68,4 +68,26 @@ test("banner position and zoom validate bounds, accept edges, and survive older 
   for (const body of [{ banner_position_x: -1 }, { banner_position_y: 101 }, { banner_zoom: 0.9 }, { banner_zoom: 2.1 }, { banner_position_x: true }, { banner_position_y: null }, { banner_zoom: '' }, { banner_position_y: 'NaN' }]) {
     assert.throws(() => validateJournal(body, 12), { status: 400 });
   }
+});
+
+test("MAL identifiers are optional, validated, clearable, and preserved for older clients", () => {
+  assert.equal(validateJournal({}, 12).mal_id, null);
+  assert.equal(validateJournal({}, 12, { mal_id: 52991 }).mal_id, 52991);
+  assert.equal(validateJournal({ mal_id: null }, 12, { mal_id: 52991 }).mal_id, null);
+  assert.equal(validateJournal({ mal_id: '52991' }, 12).mal_id, 52991);
+  for (const mal_id of [-1, 0, 1.5, true, [], 'abc', 2147483648]) assert.throws(() => validateJournal({ mal_id }, 12), { status: 400 });
+  const source = 'https://anilist.co/anime/154587';
+  assert.equal(validateJournal({}, 12, { metadata_source_url: source }).metadata_source_url, source);
+  for (const metadata_source_url of ['javascript:alert(1)', 'https://evil.test/anime/1', 'https://anilist.co.evil.test/anime/1', 'https://user@anilist.co/anime/1']) assert.throws(() => validateJournal({ metadata_source_url }, 12), { status: 400 });
+});
+
+test("detail banner image and framing are independent from the home banner and preserved by old clients", () => {
+  const previous = { banner_image: '/home.jpg', banner_position_x: 20, banner_position_y: 30, banner_zoom: 1.1, detail_banner_image: '/detail.jpg', detail_banner_position_x: 80, detail_banner_position_y: 75, detail_banner_zoom: 1.6 };
+  const changed = validateJournal({ banner_position_x: 40 }, 12, previous);
+  for (const key of ['detail_banner_image', 'detail_banner_position_x', 'detail_banner_position_y', 'detail_banner_zoom']) assert.equal(changed[key], previous[key]);
+  const detail = validateJournal({ detail_banner_image: '', detail_banner_position_x: 50, detail_banner_position_y: 50, detail_banner_zoom: 1 }, 12, previous);
+  assert.equal(detail.banner_image, '/home.jpg');
+  assert.equal(detail.banner_position_x, 20);
+  assert.equal(detail.detail_banner_image, '');
+  for (const patch of [{ detail_banner_image: 'javascript:alert(1)' }, { detail_banner_position_x: -1 }, { detail_banner_position_y: 101 }, { detail_banner_zoom: 0.5 }, { detail_banner_zoom: true }]) assert.throws(() => validateJournal(patch, 12), { status: 400 });
 });

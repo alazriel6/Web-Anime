@@ -2,11 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Plus, Save, X } from "lucide-react";
 import { adminApi } from "../lib/adminApi.js";
+import { saveAnimeWithVerifiedBanners } from "../lib/saveAnime.js";
 import { useAdminAuth } from "../context/AdminAuthContext.jsx";
 import AdminLayout from "./AdminLayout.jsx";
 import AnimePoster from "./AnimePoster.jsx";
 import BannerImagePreview from "./BannerImagePreview.jsx";
+import AnimeQuickImport from "./AnimeQuickImport.jsx";
 import { WATCH_STATUSES } from "../lib/watchStatus.js";
+import { normalizeTitle } from "../lib/searchTitles.js";
 import useAnimeCollection from "../hooks/useAnimeCollection.js";
 import "../styles/animeInsertForm.css";
 
@@ -19,6 +22,8 @@ const emptyForm = () => ({
   watch_status: "untracked", watched_episodes: 0, synopsis: "", jacob_review: "", review_spoiler: false,
   studio: "", anime_type: "", duration_minutes: "", trailer_url: "", featured: false, banner_image: "",
   banner_position_x: 50, banner_position_y: 50, banner_zoom: 1,
+  detail_banner_image: "", detail_banner_position_x: 50, detail_banner_position_y: 50, detail_banner_zoom: 1,
+  mal_id: null, metadata_source_url: "",
 });
 
 export default function AnimeInsertForm() {
@@ -62,6 +67,9 @@ function AnimeEditor({ id }) {
         studio: anime.studio || "", anime_type: anime.anime_type || "", duration_minutes: anime.duration_minutes ?? "", trailer_url: anime.trailer_url || "",
         featured: Boolean(anime.featured), banner_image: anime.banner_image || "",
         banner_position_x: Number(anime.banner_position_x ?? 50), banner_position_y: Number(anime.banner_position_y ?? 50), banner_zoom: Number(anime.banner_zoom ?? 1),
+        detail_banner_image: anime.detail_banner_image || "", detail_banner_position_x: Number(anime.detail_banner_position_x ?? 50), detail_banner_position_y: Number(anime.detail_banner_position_y ?? 50), detail_banner_zoom: Number(anime.detail_banner_zoom ?? 1),
+        mal_id: anime.mal_id ?? null,
+        metadata_source_url: anime.metadata_source_url || "",
       });
     } catch (err) {
       if (!signal?.aborted) {
@@ -95,6 +103,18 @@ function AnimeEditor({ id }) {
     setForm(previous => ({ ...previous, selected_genres: previous.selected_genres.includes(name)
       ? previous.selected_genres.filter(item => item !== name) : [...previous.selected_genres, name] }));
   }
+  function applyImport(data) {
+    const fields = ["mal_id", "title", "image", "release_date", "total_episodes", "mal_score", "synopsis", "selected_genres", "selected_seasons", "studio", "anime_type", "duration_minutes", "trailer_url"];
+    const values = { ...Object.fromEntries(fields.map(field => [field, data[field]])), metadata_source_url: data.source_url || "" };
+    setForm(previous => {
+      const next = { ...previous, ...values };
+      if (data.mal_score === "" && (Number(previous.mal_id) === Number(data.mal_id) || normalizeTitle(previous.title) === normalizeTitle(data.title))) next.mal_score = previous.mal_score;
+      if (previous.watch_status === "completed" && Number(next.total_episodes) > 0) next.watched_episodes = next.total_episodes;
+      return next;
+    });
+    setGenres(previous => [...new Set([...previous, ...data.selected_genres])].sort((a, b) => a.localeCompare(b)));
+    setError("");
+  }
   function addGenre() {
     const clean = genreInput.trim();
     if (!clean) return;
@@ -119,10 +139,7 @@ function AnimeEditor({ id }) {
     setSaving(true);
     setError("");
     try {
-      await adminApi(editing ? `/anime/${id}` : "/anime", {
-        method: editing ? "PUT" : "POST",
-        body: JSON.stringify({ ...form, title: form.title.trim(), image: form.image.trim(), url: form.url.trim() }),
-      });
+      await saveAnimeWithVerifiedBanners(editing ? `/anime/${id}` : "/anime", editing ? "PUT" : "POST", { ...form, title: form.title.trim(), image: form.image.trim(), url: form.url.trim() });
       await reloadCollection();
       navigate("/jacob", { replace: true, state: { notice: `“${form.title.trim()}” berhasil ${editing ? "diperbarui" : "ditambahkan"}.` } });
     } catch (err) {
@@ -140,6 +157,7 @@ function AnimeEditor({ id }) {
     <>
       <Link className="jacob-back-link" to="/jacob"><ArrowLeft size={16} />Katalog anime</Link>
       <header className="jacob-page-header jacob-editor-header"><div><span className="jacob-eyebrow">{editing ? "EDIT KOLEKSI" : "JUDUL BARU"}</span><h1>{editing ? "Edit anime" : "Tambah anime"}</h1><p>{editing ? `Perbarui detail ${form.title}.` : "Lengkapi detail anime yang ingin ditambahkan ke katalog."}</p></div><span className="jacob-required-note">* Wajib diisi</span></header>
+      <AnimeQuickImport currentId={id} malId={form.mal_id} sourceUrl={form.metadata_source_url} disabled={saving} onApply={applyImport} onDetach={() => setForm(previous => ({ ...previous, mal_id: null, metadata_source_url: "" }))} onAuthError={checkAuth} />
       <form className="jacob-editor" onSubmit={submit}>
         <fieldset disabled={saving} className="jacob-fields">
           <div className="jacob-editor-grid">
@@ -162,10 +180,15 @@ function AnimeEditor({ id }) {
                 </div>
               </section>
               <section className="jacob-form-section" aria-labelledby="anime-banner-title">
-                <div className="jacob-section-heading"><h2 id="anime-banner-title">Banner anime</h2><p>Atur gambar di halaman detail dan pilih apakah anime ikut tampil di banner beranda.</p></div>
+                <div className="jacob-section-heading"><h2 id="anime-banner-title">Banner beranda</h2><p>Atur gambar dan posisi untuk sorotan di halaman beranda.</p></div>
                 <label className="jacob-spoiler-option"><input type="checkbox" checked={form.featured} onChange={event => setForm(previous => ({ ...previous, featured: event.target.checked }))} />Tampilkan anime di banner beranda</label>
-                <div className="jacob-field jacob-banner-field"><label htmlFor="banner_image">Gambar banner</label><input id="banner_image" name="banner_image" value={form.banner_image} onChange={change} maxLength={4000} placeholder="/gambar/banner-anime.jpg atau https://…" aria-describedby="banner-image-help" /><small id="banner-image-help">Untuk Full HD, gunakan gambar asli 1920 × 1080 piksel atau lebih besar. Jika kosong, banner memakai gambar bawaan yang tersedia atau poster anime.</small></div>
+                <div className="jacob-field jacob-banner-field"><label htmlFor="banner_image">Gambar banner beranda</label><input id="banner_image" name="banner_image" value={form.banner_image} onChange={change} maxLength={4000} placeholder="/gambar/banner-anime.jpg atau https://…" aria-describedby="banner-image-help" /><small id="banner-image-help">Untuk Full HD, gunakan gambar asli 1920 × 1080 piksel atau lebih besar. Jika kosong, banner memakai gambar bawaan yang tersedia atau poster anime.</small></div>
                 <BannerImagePreview key={`${form.banner_image.trim()}|${form.image}|${form.title}`} anime={form} disabled={saving} onChange={values => setForm(previous => ({ ...previous, ...values }))} />
+              </section>
+              <section className="jacob-form-section" aria-labelledby="anime-detail-banner-title">
+                <div className="jacob-section-heading"><h2 id="anime-detail-banner-title">Banner detail anime</h2><p>Gambar header untuk halaman detail anime, dengan posisi dan pembesaran tersendiri.</p></div>
+                <div className="jacob-field"><label htmlFor="detail_banner_image">Gambar banner detail</label><input id="detail_banner_image" name="detail_banner_image" value={form.detail_banner_image} onChange={change} maxLength={4000} placeholder="/gambar/detail-anime.jpg atau https://…" aria-describedby="detail-banner-help" /><small id="detail-banner-help">Pilih gambar horizontal yang lebar. Jika kosong, detail memakai gambar bawaan atau latar lembut dari poster.</small></div>
+                <BannerImagePreview key={`detail|${form.detail_banner_image.trim()}|${form.image}|${form.title}`} anime={form} variant="detail" disabled={saving} onChange={values => setForm(previous => ({ ...previous, ...values }))} />
               </section>
               <section className="jacob-form-section" aria-labelledby="anime-watch-title">
                 <div className="jacob-section-heading"><h2 id="anime-watch-title">Tontonan Jacob</h2><p>Status dan progres ini dapat dibaca oleh pengunjung.</p></div>

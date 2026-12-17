@@ -3,7 +3,7 @@ import pool from "./db.js";
 
 let client;
 try {
-  const migrations = ["001_anime_journal.sql", "002_anime_banner.sql", "003_banner_position.sql"];
+  const migrations = ["001_anime_journal.sql", "002_anime_banner.sql", "003_banner_position.sql", "004_anime_mal_id.sql", "005_detail_banner.sql"];
   client = await pool.connect();
   await client.query("BEGIN");
   await client.query("SELECT pg_advisory_xact_lock(7219041)");

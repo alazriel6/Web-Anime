@@ -69,7 +69,7 @@ test("invalid IDs and payloads do not connect or mutate the database", async t =
 
 test("create commits anime and every genre/season on one connection", async t => {
   const f = await fixture(t, sql => ({ rows: sql.startsWith("SELECT id FROM genres") || sql.startsWith("SELECT id FROM seasons") ? [] : [{ id: 7 }] }));
-  assert.equal((await f.request("", "POST", { ...payload, featured: true, banner_image: "/gambar/banner.jpg", banner_position_x: 25, banner_position_y: 75, banner_zoom: 1.2 })).status, 201);
+  assert.equal((await f.request("", "POST", { ...payload, featured: true, banner_image: "/gambar/banner.jpg", banner_position_x: 25, banner_position_y: 75, banner_zoom: 1.2, mal_id: 52991 })).status, 201);
   assert.equal(f.queries[0].sql, "BEGIN");
   assert.equal(f.queries.at(-1).sql, "COMMIT");
   assert.ok(f.queries.every(q => q.connection === "client"));
@@ -79,7 +79,8 @@ test("create commits anime and every genre/season on one connection", async t =>
   const journal = f.queries.find(q => q.sql.startsWith("INSERT INTO anime_journal"));
   assert.equal(journal.values[10], true);
   assert.equal(journal.values[11], "/gambar/banner.jpg");
-  assert.deepEqual(journal.values.slice(12), [25, 75, 1.2]);
+  assert.deepEqual(journal.values.slice(12, 15), [25, 75, 1.2]);
+  assert.equal(journal.values[15], 52991);
   assert.equal(f.released(), 1);
 });
 
@@ -150,7 +151,7 @@ test("an old-client edit preserves the journal and writes it in the same transac
   assert.equal(journal.values[2], 6);
   assert.equal(journal.values[4], "Keep this review");
   assert.equal(journal.values[5], true);
-  assert.deepEqual(journal.values.slice(12), [82.5, 35, 1.25]);
+  assert.deepEqual(journal.values.slice(12, 15), [82.5, 35, 1.25]);
   assert.equal(journal.values[10], true);
   assert.equal(journal.values[11], "/gambar/banner.jpg");
   assert.equal(f.queries.at(-1).sql, "COMMIT");
@@ -161,4 +162,16 @@ test("invalid progress rolls back before updating an existing anime", async t =>
   assert.equal((await f.request("/7", "PUT", { ...payload, watch_status: "watching", watched_episodes: 29 })).status, 400);
   assert.equal(f.queries.at(-1).sql, "ROLLBACK");
   assert.ok(!f.queries.some(q => q.sql.startsWith("UPDATE anime")));
+});
+
+test("a duplicate MAL source rolls back the complete insert and returns a useful conflict", async t => {
+  const f = await fixture(t, sql => {
+    if (sql.startsWith("INSERT INTO anime_journal")) throw Object.assign(new Error("duplicate"), { code: "23505", constraint: "anime_journal_mal_id_unique" });
+    return { rows: [{ id: 7 }] };
+  });
+  const response = await f.request("", "POST", { ...payload, mal_id: 52991 });
+  assert.equal(response.status, 409);
+  assert.match((await response.json()).error, /sudah ada/);
+  assert.equal(f.queries.at(-1).sql, "ROLLBACK");
+  assert.equal(f.released(), 1);
 });

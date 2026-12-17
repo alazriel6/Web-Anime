@@ -96,6 +96,7 @@ export function createAnimeAdminRouter(pool, verifyAdmin) {
   const router = Router();
 
   function handleError(res, error) {
+    if (error.code === "23505" && error.constraint === "anime_journal_mal_id_unique") return res.status(409).json({ error: "Anime dari MyAnimeList ini sudah ada di koleksi. Buka judul yang sudah ada untuk mengeditnya." });
     if (!error.status) console.error("Anime admin request failed:", error.message);
     res.status(error.status || 500).json({ error: error.status ? error.message : "Permintaan data anime gagal. Silakan coba lagi." });
   }
@@ -111,6 +112,9 @@ export function createAnimeAdminRouter(pool, verifyAdmin) {
           j.synopsis, j.jacob_review, j.review_spoiler, j.studio, j.anime_type, j.duration_minutes, j.trailer_url,
           COALESCE(j.featured, FALSE) AS featured, COALESCE(j.banner_image, '') AS banner_image,
           COALESCE(j.banner_position_x, 50) AS banner_position_x, COALESCE(j.banner_position_y, 50) AS banner_position_y, COALESCE(j.banner_zoom, 1) AS banner_zoom,
+          j.mal_id, j.metadata_source_url,
+          COALESCE(j.detail_banner_image, '') AS detail_banner_image,
+          COALESCE(j.detail_banner_position_x, 50) AS detail_banner_position_x, COALESCE(j.detail_banner_position_y, 50) AS detail_banner_position_y, COALESCE(j.detail_banner_zoom, 1) AS detail_banner_zoom,
           COALESCE((SELECT json_agg(g.name ORDER BY g.name) FROM genres g
             JOIN anime_genres ag ON ag.genre_id = g.id WHERE ag.anime_id = a.id), '[]'::json) AS genres,
           COALESCE((SELECT json_agg(json_build_object('season', s.season, 'year', s.year) ORDER BY s.year, s.season)

@@ -8,6 +8,8 @@ const endpoints = [
   ["POST", "/api/anime"], ["PUT", "/api/anime/1"], ["DELETE", "/api/anime/1"],
   ["POST", "/api/genres"], ["POST", "/api/seasons"],
   ["GET", "/api/admin/me"],
+  ["GET", "/api/admin/capabilities"],
+  ["GET", "/api/admin/anime-import?query=Frieren"],
 ];
 
 test("management endpoints reject visitors, regular users, wrong identities, and expired sessions", async t => {

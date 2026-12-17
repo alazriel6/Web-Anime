@@ -25,12 +25,13 @@ function AnimeDetailContent({ id }) {
   const url = externalAnimeUrl(anime.url);
   const trailer = externalAnimeUrl(anime.trailer_url);
   const review = anime.jacob_review?.trim();
+  const sourceUrl = externalAnimeUrl(anime.metadata_source_url) || (Number(anime.mal_id) > 0 ? `https://myanimelist.net/anime/${anime.mal_id}` : null);
   return (
     <main className="collection-page anime-detail-page">
       <Link to="/" className="site-back-link"><ArrowLeft size={15} />Kembali ke koleksi</Link>
       {error && <div className="anime-detail-load-notice" role="alert">Detail lengkap belum bisa dimuat. <button type="button" onClick={reload}>Coba lagi</button></div>}
       <article className="anime-detail-hero" aria-busy={loading}>
-        <AnimeBannerArtwork anime={anime} className="anime-detail-banner" />
+        <AnimeBannerArtwork anime={anime} className="anime-detail-banner" variant="detail" />
         <div className="anime-detail-summary">
         <AnimePoster src={anime.image} title={`Poster ${anime.title}`} className="anime-detail-poster" />
         <div className="anime-detail-intro">
@@ -44,6 +45,7 @@ function AnimeDetailContent({ id }) {
             <div><dt>Studio</dt><dd>{anime.studio || "Belum dicatat"}</dd></div>
             <div><dt>Format / durasi</dt><dd>{anime.anime_type || "Belum dicatat"}{anime.duration_minutes ? ` · ${anime.duration_minutes} menit${anime.anime_type === "Movie" ? "" : " / episode"}` : ""}</dd></div>
             <div className="anime-detail-fact-wide"><dt>Musim rilis</dt><dd>{anime.seasons?.length ? anime.seasons.map(name => <Link key={name} to={`/?season=${encodeURIComponent(name)}`}>{name}</Link>) : "Belum dicatat"}</dd></div>
+            {sourceUrl && <div className="anime-detail-fact-wide"><dt>Sumber data</dt><dd><a href={sourceUrl} target="_blank" rel="noopener noreferrer">{sourceUrl.startsWith("https://anilist.co/") ? "AniList" : "MyAnimeList"}<ArrowUpRight size={12} /></a></dd></div>}
           </dl>
           <div className="anime-detail-actions">{url && <a className="site-button site-button--primary" href={url} target="_blank" rel="noopener noreferrer" onClick={() => recordAnimeClick(anime.id)}>Buka anime<ArrowUpRight size={15} /></a>}{trailer && <a className="site-button" href={trailer} target="_blank" rel="noopener noreferrer"><Play size={15} />Lihat trailer</a>}{isAdmin && <Link className="site-button" to={`/anime-edit/${anime.id}`}><Pencil size={15} />Edit detail anime</Link>}</div>
         </div>

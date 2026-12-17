@@ -1,4 +1,4 @@
-export const JOURNAL_FIELDS = ["watch_status", "watched_episodes", "synopsis", "jacob_review", "review_spoiler", "studio", "anime_type", "duration_minutes", "trailer_url", "featured", "banner_image", "banner_position_x", "banner_position_y", "banner_zoom"];
+export const JOURNAL_FIELDS = ["watch_status", "watched_episodes", "synopsis", "jacob_review", "review_spoiler", "studio", "anime_type", "duration_minutes", "trailer_url", "featured", "banner_image", "banner_position_x", "banner_position_y", "banner_zoom", "mal_id", "metadata_source_url", "detail_banner_image", "detail_banner_position_x", "detail_banner_position_y", "detail_banner_zoom"];
 export const WATCH_STATUSES = ["untracked", "plan_to_watch", "watching", "completed", "on_hold", "dropped"];
 
 export async function saveJournal(client, animeId, journal) {
@@ -49,12 +49,23 @@ export function validateJournal(body, totalEpisodes, previous = {}) {
   if (typeof featured !== "boolean") throw invalid("Pilihan banner tidak valid.");
   const banner_image = cleanText("banner_image", "Gambar banner", 4000);
   if (banner_image && !/^(https?:\/\/|\/(?!\/))/i.test(banner_image)) throw invalid("Gambar banner harus berupa path /gambar atau URL http/https.");
+  const detail_banner_image = cleanText("detail_banner_image", "Gambar banner detail", 4000);
+  if (detail_banner_image && !/^(https?:\/\/|\/(?!\/))/i.test(detail_banner_image)) throw invalid("Gambar banner detail harus berupa path /gambar atau URL http/https.");
   const bannerNumber = (name, fallback, min, max) => {
     const input = value(name, fallback);
     const parsed = Number(input);
     if (!["number", "string"].includes(typeof input) || String(input).trim() === "" || !Number.isFinite(parsed) || parsed < min || parsed > max) throw invalid("Posisi atau pembesaran banner tidak valid.");
     return Number(parsed.toFixed(2));
   };
+  const rawMalId = value("mal_id", null);
+  const mal_id = rawMalId === null || rawMalId === "" ? null : Number(rawMalId);
+  if (mal_id !== null && (!["number", "string"].includes(typeof rawMalId) || !Number.isSafeInteger(mal_id) || mal_id < 1 || mal_id > 2147483647)) throw invalid("ID sumber MyAnimeList tidak valid.");
+  const metadata_source_url = cleanText("metadata_source_url", "Tautan sumber metadata", 1000);
+  if (metadata_source_url) {
+    let parsed;
+    try { parsed = new URL(metadata_source_url); } catch { throw invalid("Tautan sumber metadata tidak valid."); }
+    if (parsed.protocol !== "https:" || !["myanimelist.net", "www.myanimelist.net", "anilist.co"].includes(parsed.hostname) || parsed.username || parsed.password || parsed.port || !/^\/anime\/[1-9]\d*(?:\/[^/]*)?\/?$/.test(parsed.pathname)) throw invalid("Tautan sumber metadata tidak valid.");
+  }
   return {
     watch_status, watched_episodes, synopsis: cleanText("synopsis", "Sinopsis", 20000),
     jacob_review: cleanText("jacob_review", "Ulasan Jacob", 10000), review_spoiler,
@@ -62,5 +73,11 @@ export function validateJournal(body, totalEpisodes, previous = {}) {
     banner_position_x: bannerNumber("banner_position_x", 50, 0, 100),
     banner_position_y: bannerNumber("banner_position_y", 50, 0, 100),
     banner_zoom: bannerNumber("banner_zoom", 1, 1, 2),
+    mal_id,
+    metadata_source_url,
+    detail_banner_image,
+    detail_banner_position_x: bannerNumber("detail_banner_position_x", 50, 0, 100),
+    detail_banner_position_y: bannerNumber("detail_banner_position_y", 50, 0, 100),
+    detail_banner_zoom: bannerNumber("detail_banner_zoom", 1, 1, 2),
   };
 }

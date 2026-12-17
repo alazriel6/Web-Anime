@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "test": "node --test src/lib/searchTitles.test.js",
+    "test": "node --test src/lib/searchTitles.test.js src/lib/saveAnime.test.js",
     "preview": "vite preview"
   },
   "dependencies": {

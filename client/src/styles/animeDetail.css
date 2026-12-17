@@ -1,6 +1,8 @@
 .anime-detail-hero { border: 1px solid #dce3ed; border-radius: 6px; background: #fff; }
 .anime-detail-banner { position: relative; aspect-ratio: 4.75 / 1; justify-content: center; overflow: hidden; border-radius: 5px 5px 0 0; background: #e5edf8; }
 .anime-detail-banner img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
+.anime-detail-banner[data-poster-backdrop="true"] img { object-fit: cover; filter: blur(16px); opacity: .28; }
+.anime-detail-banner[data-poster-backdrop="true"]::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #eaf0f8 0%, rgb(229 237 248 / 15%) 70%); }
 .anime-detail-summary { position: relative; display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 30px; padding: 0 28px 28px; }
 .anime-detail-hero .anime-detail-poster { width: 210px; height: auto; aspect-ratio: 2 / 3; align-self: start; margin-top: -62px; border: 4px solid #fff; border-radius: 5px; background: #eaf0f6; }
 .anime-detail-intro { min-width: 0; padding-top: 10px; }

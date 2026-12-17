@@ -1,2 +1,6 @@
-.anime-banner-artwork { display: flex; align-items: center; justify-content: flex-end; }
-.anime-banner-artwork img { position: absolute; }
+.anime-banner-artwork { display: flex; align-items: center; justify-content: flex-end; isolation: isolate; }
+.anime-banner-artwork img { position: absolute; z-index: 1; }
+.anime-banner-ambient { position: absolute; z-index: 0; inset: -28px; pointer-events: none; background-size: cover; background-repeat: no-repeat; filter: blur(24px) saturate(.85); opacity: .55; }
+.anime-banner-ambient::after { content: ""; position: absolute; inset: 0; background: rgb(229 237 248 / 28%); }
+.anime-spotlight-art .anime-banner-ambient { opacity: .28; }
+.anime-spotlight-art::after, .anime-detail-banner[data-poster-backdrop="true"]::after { z-index: 2; }

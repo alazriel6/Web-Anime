@@ -5,6 +5,8 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import pool from "./db.js";
 import { createAnimeAdminRouter } from "./animeAdmin.js";
+import { createAnimeImportRouter } from "./animeImport.js";
+import { createImageMediaRouter } from "./imageMedia.js";
 import { pathToFileURL } from "node:url";
 
 dotenv.config();
@@ -220,6 +222,13 @@ app.post("/api/admin/logout", (req, res) => {
 });
 
 // GET all anime
+app.use("/api/media/image", createImageMediaRouter(pool, verifyAdmin));
+app.get("/api/admin/capabilities", verifyAdmin, (req, res) => {
+  res.set("Cache-Control", "no-store").json({ separate_detail_banner: true });
+});
+
+app.use("/api/admin/anime-import", createAnimeImportRouter(verifyAdmin));
+
 app.get("/api/anime", async (req, res) => {
   try {
     const result = await pool.query(`
@@ -244,6 +253,12 @@ app.get("/api/anime", async (req, res) => {
         COALESCE(j.banner_position_x, 50) AS banner_position_x,
         COALESCE(j.banner_position_y, 50) AS banner_position_y,
         COALESCE(j.banner_zoom, 1) AS banner_zoom,
+        j.mal_id,
+        j.metadata_source_url,
+        COALESCE(j.detail_banner_image, '') AS detail_banner_image,
+        COALESCE(j.detail_banner_position_x, 50) AS detail_banner_position_x,
+        COALESCE(j.detail_banner_position_y, 50) AS detail_banner_position_y,
+        COALESCE(j.detail_banner_zoom, 1) AS detail_banner_zoom,
         LEFT(j.synopsis, 360) AS synopsis_excerpt,
         COALESCE(LENGTH(TRIM(j.jacob_review)) > 0, FALSE) AS has_review,
         ARRAY_AGG(DISTINCT g.name) AS genres,
