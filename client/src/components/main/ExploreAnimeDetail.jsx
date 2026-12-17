@@ -8,6 +8,7 @@ import { trailerEmbed } from "../../lib/trailer.js";
 import AnimePoster from "../AnimePoster.jsx";
 import AnimeBannerArtwork from "../common/AnimeBannerArtwork.jsx";
 import AnimeTrailer from "../common/AnimeTrailer.jsx";
+import AnimeSynopsis from "../common/AnimeSynopsis.jsx";
 import CollectionState from "../common/CollectionState.jsx";
 import "../../styles/content.css";
 import "../../styles/animeDetail.css";
@@ -20,7 +21,7 @@ export default function ExploreAnimeDetail() {
   const anime = data?.anime;
   const local = anime?.mal_id && collection.find(item => Number(item.mal_id) === anime.mal_id);
   return <main className="collection-page anime-detail-page">
-    <Link to="/ongoing" className="site-back-link"><ArrowLeft size={15} />Jelajahi anime</Link>
+    <Link to="/jelajahi/ongoing" className="site-back-link"><ArrowLeft size={15} />Jelajahi anime</Link>
     {!anime ? <CollectionState loading={loading} error={error} onRetry={reload} /> : <>
       <article className="anime-detail-hero">
         <AnimeBannerArtwork anime={anime} className="anime-detail-banner" variant="detail" />
@@ -32,7 +33,7 @@ export default function ExploreAnimeDetail() {
           <div className="anime-detail-actions">{local && <Link className="site-button site-button--primary" to={`/anime/${local.id}`}>Lihat di koleksi</Link>}{trailerEmbed(anime.trailer_url) && <a className="site-button" href="#anime-trailer"><Play size={15} />Trailer</a>}<a className="site-button" href={anime.source_url} target="_blank" rel="noopener noreferrer">{data.source}<ArrowUpRight size={15} /></a></div>
         </div></div>
       </article>
-      <div className="explore-detail-sections"><section className="anime-detail-section" aria-labelledby="explore-synopsis"><h2 id="explore-synopsis">Sinopsis</h2><p className="anime-detail-prose">{anime.synopsis || "Sinopsis belum tersedia."}</p></section><AnimeTrailer key={anime.trailer_url} url={anime.trailer_url} title={formatAnimeTitle(anime.title)} image={anime.image} /></div>
+      <div className="explore-detail-sections"><section className="anime-detail-section anime-detail-section--synopsis" aria-labelledby="explore-synopsis"><h2 id="explore-synopsis">Sinopsis</h2><AnimeSynopsis text={anime.synopsis} /></section><AnimeTrailer key={anime.trailer_url} url={anime.trailer_url} title={formatAnimeTitle(anime.title)} image={anime.image} /></div>
     </>}
   </main>;
 }

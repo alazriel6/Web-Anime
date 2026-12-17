@@ -12,6 +12,7 @@ import AnimeBannerArtwork from "../common/AnimeBannerArtwork.jsx";
 import useAnimeDetail from "../../hooks/useAnimeDetail.js";
 import useExploreData from "../../hooks/useExploreData.js";
 import AnimeTrailer from "../common/AnimeTrailer.jsx";
+import AnimeSynopsis from "../common/AnimeSynopsis.jsx";
 import { trailerEmbed } from "../../lib/trailer.js";
 import "../../styles/content.css";
 import "../../styles/animeDetail.css";
@@ -61,7 +62,7 @@ function AnimeDetailContent({ id }) {
       <div className="anime-detail-grid">
         <div className="anime-detail-sections">
           <AnimeTrailer key={trailer} url={trailer} title={formatAnimeTitle(anime.title)} image={anime.image} />
-          <section className="anime-detail-section" aria-labelledby="synopsis-title"><h2 id="synopsis-title">Sinopsis</h2>{loading ? <p className="anime-detail-pending" role="status">Memuat sinopsis…</p> : error ? <p className="anime-detail-empty">Sinopsis belum bisa dimuat.</p> : anime.synopsis?.trim() ? <p className="anime-detail-prose">{anime.synopsis}</p> : <p className="anime-detail-empty">Sinopsis belum ditambahkan.</p>}</section>
+          <section className="anime-detail-section anime-detail-section--synopsis" aria-labelledby="synopsis-title"><h2 id="synopsis-title">Sinopsis</h2>{loading ? <p className="anime-detail-pending" role="status">Memuat sinopsis…</p> : error ? <p className="anime-detail-empty">Sinopsis belum bisa dimuat.</p> : <AnimeSynopsis text={anime.synopsis} emptyText="Sinopsis belum ditambahkan." />}</section>
           <section className="anime-detail-section" aria-labelledby="review-title"><div className="anime-detail-section-heading"><h2 id="review-title">Ulasan Jacob</h2></div>{loading ? <p className="anime-detail-pending" role="status">Memuat ulasan…</p> : error ? <p className="anime-detail-empty">Ulasan belum bisa dimuat.</p> : review ? anime.review_spoiler ? <details className="anime-review-spoiler"><summary>Ulasan ini mengandung spoiler. Buka ulasan</summary><p className="anime-detail-prose">{review}</p></details> : <p className="anime-detail-prose">{review}</p> : <p className="anime-detail-empty">Jacob belum menulis ulasan untuk anime ini.</p>}</section>
         </div>
         <aside className="anime-detail-sections">

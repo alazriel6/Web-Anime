@@ -2,14 +2,18 @@
 
 ## Halaman publik
 
+Navbar memakai satu menu Jelajahi. Halaman induk `/jelajahi` membuka Ongoing sebagai bagian awal, dengan navigasi anak Ongoing, Segera tayang, dan Jadwal tayang yang tetap terpasang saat berpindah bagian.
+
 | Alamat | Isi |
 | --- | --- |
-| `/jadwal-tayang` | Jadwal minggu berjalan, Senin–Minggu, pencarian judul dan waktu WIB. |
-| `/ongoing` | Anime berstatus sedang tayang, 24 judul per halaman. |
-| `/segera-tayang` | Anime yang belum tayang, 24 judul per halaman. |
+| `/jelajahi/jadwal` | Jadwal minggu berjalan, Senin–Minggu, pencarian judul dan waktu WIB. |
+| `/jelajahi/ongoing` | Anime berstatus sedang tayang, 24 judul per halaman. |
+| `/jelajahi/segera-tayang` | Anime yang belum tayang, 24 judul per halaman. |
 | `/jelajahi/anime/:provider/:id` | Detail anime dari sumber luar, sinopsis, fakta dan trailer bila tersedia. |
 
-Navbar menyediakan tautan ke ketiga daftar baru. Tautan sidebar dan kartu membuka detail lokal bila `mal_id` cocok dengan koleksi; selain itu detail sumber luar tetap dibuka di dalam situs. Halaman sumber tetap tersedia sebagai tautan terpisah.
+Alamat lama `/ongoing`, `/segera-tayang`, dan `/jadwal-tayang` mengarah ke bagian baru sambil mempertahankan parameter halaman/hari. Tautan sidebar dan kartu membuka detail lokal bila `mal_id` cocok dengan koleksi; selain itu detail sumber luar tetap dibuka di dalam situs. Halaman sumber tetap tersedia sebagai tautan terpisah.
+
+Sinopsis memakai pemformat tampilan bersama: spasi berulang dan indentasi dirapikan, baris yang terpotong disambung, serta baris kosong berlebihan menjadi satu jarak paragraf. Paragraf memakai line-height 1.7 dan jarak 10px. Blok sinopsis tidak lagi memiliki tinggi minimum buatan. Data asli dan pemformatan ulasan admin tidak diubah.
 
 ## Data dan waktu tayang
 

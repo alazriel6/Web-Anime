@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { ArrowUpRight, Search } from "lucide-react";
 import useExploreData from "../../hooks/useExploreData.js";
 import useAnimeCollection from "../../hooks/useAnimeCollection.js";
@@ -23,8 +23,8 @@ export default function AnimeSchedule() {
   const items = (data?.items || []).filter(item => (day === 7 ? item.day_index == null : item.day_index === day) && matchesAnimeTitle(item.title, search)).sort((a, b) => (a.airing_at || Infinity) - (b.airing_at || Infinity));
   const date = data?.week_start ? new Date(`${data.week_start}T00:00:00+07:00`) : null;
   const range = date ? new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).formatRange(date, new Date(date.getTime() + 6 * 86400000)) : "";
-  return <main className="collection-page explore-page">
-    <header className="collection-page-heading"><div><h1>Jadwal tayang</h1>{range && <p className="explore-week">{range} · WIB</p>}</div><nav className="explore-section-links" aria-label="Daftar anime"><Link to="/ongoing">Ongoing</Link><Link to="/segera-tayang">Segera tayang</Link></nav></header>
+  return <section className="explore-section" aria-label="Jadwal tayang">
+    {range && <p className="explore-week">{range} · WIB</p>}
     <div className="explore-days" role="tablist" aria-label="Hari tayang">{days.map((name, index) => <button key={name} ref={element => { buttons.current[index] = element; }} type="button" role="tab" id={`schedule-day-${index}`} aria-selected={day === index} aria-controls="schedule-results" tabIndex={day === index ? 0 : -1} onClick={() => setParams({ hari: String(index) })} onKeyDown={event => {
       let next;
       if (event.key === "ArrowRight") next = (index + 1) % days.length;
@@ -40,5 +40,5 @@ export default function AnimeSchedule() {
       {!data && loading ? <div className="explore-schedule-grid" role="status" aria-label="Memuat jadwal anime">{Array.from({ length: 9 }, (_, index) => <div key={index} className="explore-schedule-skeleton" aria-hidden="true" />)}</div> : !data ? <CollectionState error={error} onRetry={reload} /> : items.length ? <div className="explore-schedule-grid">{items.map(item => <ExploreAnimeCard key={`${item.source_id}:${item.airing_at}:${item.airing_episode}`} anime={item} localIds={localIds} source={data.source} schedule />)}</div> : <CollectionState><h2>{search ? "Anime tidak ditemukan" : "Belum ada jadwal"}</h2><p>{search ? "Coba judul lain." : "Coba lihat hari lainnya."}</p></CollectionState>}
     </section>
     {data && <a className="explore-source" href={data.source_url} target="_blank" rel="noopener noreferrer">{data.source}<ArrowUpRight size={12} /></a>}
-  </main>;
+  </section>;
 }

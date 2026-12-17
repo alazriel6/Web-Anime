@@ -31,6 +31,8 @@ export default function RouteViewport({ children }) {
     previousLocation.current = location;
     currentKey.current = location.key;
     const changedPage = !previous || previous.pathname !== location.pathname;
+    const isExploreSection = pathname => /^\/jelajahi(?:\/(?:ongoing|segera-tayang|jadwal))?\/?$/.test(pathname);
+    const changedExploreSection = previous && isExploreSection(previous.pathname) && isExploreSection(location.pathname);
     const saved = navigationType === "POP" ? positions.current.get(location.key) : undefined;
     const appending = isAppendingCollection(previous, location);
     const appendScroll = location.state?.collectionAppendScroll;
@@ -58,7 +60,7 @@ export default function RouteViewport({ children }) {
     const cancelEvents = ["wheel", "touchstart", "pointerdown", "keydown"];
     for (const event of cancelEvents) window.addEventListener(event, stop, { passive: true, once: true });
     let animation;
-    if (previous && changedPage && navigationType !== "POP" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (previous && changedPage && !changedExploreSection && navigationType !== "POP" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       animation = root.current?.animate([{ opacity: 0.82 }, { opacity: 1 }], { duration: 120, easing: "ease-out" });
     }
     return () => {
