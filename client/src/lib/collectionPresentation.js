@@ -1,21 +1,3 @@
-export const collectionConfig = {
-  activity: import.meta.env?.VITE_COLLECTION_ACTIVITY || "auto",
-  minimumViews: Math.max(1, Number(import.meta.env?.VITE_POPULARITY_MIN_VIEWS) || 25),
-};
-
-export function activityWidget(anime, config = collectionConfig) {
-  const opened = anime.filter(item => Number(item.click_count) > 0);
-  const enoughViews = opened.length >= 3 && opened.reduce((sum, item) => sum + Number(item.click_count), 0) >= config.minimumViews;
-  const popular = config.activity === "popular" || (config.activity === "auto" && enoughViews);
-  return {
-    popular,
-    title: popular ? "Sedang populer" : "Baru ditambahkan",
-    caption: popular ? "Sering dibuka" : "Urutan terbaru",
-    items: popular ? [...opened].sort((a, b) => Number(b.click_count) - Number(a.click_count)).slice(0, 3)
-      : [...anime].sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 3),
-  };
-}
-
 export function collectionPagination(items, pageSize, rawPage, more = false) {
   const pages = Math.max(1, Math.ceil(items.length / pageSize));
   const requested = Number(rawPage);

@@ -13,16 +13,11 @@ Delapan task dikerjakan dalam delapan commit terpisah. Framework tetap React/Vit
 | 7. Keterbacaan | `client/src/lib/displayTitle.js`, `client/src/styles/content.css`, `client/src/styles/animeSpotlight.css`, komponen judul publik | Metadata 12–13px dengan abu gelap. Kata penghubung seperti `No`/`On` dinormalisasi menjadi `no`/`on`, nama dan akronim dipertahankan. Uji judul pada kartu, detail, sidebar, direktori dan saran pencarian; isi form/data asli tetap sama. |
 | 8. UX | `client/src/components/main/content.jsx`, `client/src/components/common/RouteViewport.jsx`, `client/src/lib/collectionPresentation.js`, `client/src/components/common/CollectionSkeleton.jsx`, `client/src/components/AnimePoster.jsx`, navbar/sidebar | Mode Per halaman tetap default; Muat bertahap menyediakan tombol Muat lebih banyak tanpa menggeser scroll. Filter, sort dan ganti daftar/poster mereset jumlah hasil; state mode/page ada di URL. Navbar aktif/fokus lebih jelas, skeleton saat loading, poster lazy dengan dimensi eksplisit. Uji halaman berikutnya, mode bertahap, filter/sort, `/`, saran judul, Back, serta respons API yang diperlambat. |
 
-## Konfigurasi widget aktivitas
+## Widget anime acak
 
-Contoh tersedia di `client/.env.example`. Salin variabel yang dibutuhkan ke `.env.local`, lalu restart Vite atau build ulang:
+Widget aktivitas lama diganti Anime acak sesuai masukan lanjutan. Sidebar memilih lima anime berbeda dari koleksi, diacak ulang setiap lima menit dan saat halaman di-refresh. Pilihan tetap stabil selama filter atau sorting berubah. Jika katalog berubah karena penambahan/penghapusan anime, pilihan disusun ulang memakai data terbaru.
 
-```dotenv
-VITE_COLLECTION_ACTIVITY=auto
-VITE_POPULARITY_MIN_VIEWS=25
-```
-
-Mode `auto` menampilkan Sedang populer ketika sedikitnya tiga judul memiliki view dan totalnya memenuhi ambang. Jika belum cukup, tampil Baru ditambahkan berdasarkan ID terbaru yang sudah ada, tanpa mengarang tanggal penambahan. Gunakan `recent` atau `popular` untuk memaksa salah satu mode.
+Interval ditentukan oleh `RANDOM_ANIME_INTERVAL_MS` di `client/src/lib/randomAnime.js`. Tab yang tidak aktif menunda rotasi hingga kembali terlihat. Rotasi menghindari lima judul sebelumnya bila jumlah anime mencukupi; katalog kecil menampilkan judul yang tersedia tanpa duplikasi. Tidak ada permintaan API tambahan atau penulisan ke database untuk proses pengacakan. Flag `VITE_COLLECTION_ACTIVITY` dan `VITE_POPULARITY_MIN_VIEWS` sudah tidak digunakan.
 
 ## Validasi
 
