@@ -1,0 +1,8 @@
+.anime-rating-badge[data-rating-tone] { display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border-radius: 4px; background: var(--score-surface, #edf0f5); color: var(--score-ink, var(--text-secondary)); line-height: 1.5; white-space: nowrap; }
+.anime-rating-badge[data-rating-tone="high"] { --score-surface: var(--rating-high-surface); --score-ink: var(--rating-high-ink); }
+.anime-rating-badge[data-rating-tone="medium"] { --score-surface: var(--rating-medium-surface); --score-ink: var(--rating-medium-ink); }
+.anime-rating-badge[data-rating-tone="low"] { --score-surface: var(--rating-low-surface); --score-ink: var(--rating-low-ink); }
+.anime-rating-badge[data-rating-tone] :is(strong, small) { color: inherit; font-variant-numeric: tabular-nums; }
+.anime-rating-badge[data-rating-tone] strong { font-size: 14px; font-weight: 700; }
+.anime-rating-badge[data-rating-tone] small { font-size: 12px; font-weight: 500; }
+.anime-rating-badge[data-rating-tone] > svg { color: inherit; fill: currentColor; flex-shrink: 0; }

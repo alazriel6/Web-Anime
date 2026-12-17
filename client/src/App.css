@@ -6,6 +6,12 @@
   --rating-surface: #fff7df;
   --rating-border: #e6d29d;
   --rating-star: #f2bd2a;
+  --rating-high-surface: #eaf5ee;
+  --rating-high-ink: #24603f;
+  --rating-medium-surface: #fff3d3;
+  --rating-medium-ink: #765214;
+  --rating-low-surface: #fff0e8;
+  --rating-low-ink: #963f20;
   --text-on-artwork: #102137;
   font-family: "Segoe UI", Arial, sans-serif;
   color: var(--text-primary);

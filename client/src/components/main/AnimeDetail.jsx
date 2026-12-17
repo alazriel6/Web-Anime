@@ -1,8 +1,9 @@
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowUpRight, Pencil, Play, Star } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Pencil, Play } from "lucide-react";
 import { externalAnimeUrl, formatReleaseDate, recordAnimeClick } from "../../lib/anime.js";
 import useIsAdmin from "../../hooks/useIsAdmin.js";
 import AnimePoster from "../AnimePoster.jsx";
+import AnimeRatingBadge from "../AnimeRatingBadge.jsx";
 import AnimeWatchStatus from "../AnimeWatchStatus.jsx";
 import CollectionState from "../common/CollectionState.jsx";
 import AnimeBannerArtwork from "../common/AnimeBannerArtwork.jsx";
@@ -38,7 +39,7 @@ function AnimeDetailContent({ id }) {
           <span className="site-eyebrow">DETAIL ANIME</span>
           <h1>{anime.title}</h1>
           <div className="anime-detail-genres">{anime.genres?.filter(Boolean).map(name => <Link key={name} to={`/?genre=${encodeURIComponent(name)}`}>{name}</Link>)}</div>
-          <div className="anime-detail-ratings"><span><Star size={16} /><strong>{Number(anime.rating) > 0 ? Number(anime.rating).toFixed(1) : "—"}</strong><span>Rating Jacob</span></span><span><strong>{Number(anime.mal_score) > 0 ? Number(anime.mal_score).toFixed(2) : "—"}</strong><span>MyAnimeList</span></span></div>
+          <div className="anime-detail-ratings"><AnimeRatingBadge score={anime.rating} label="Rating Jacob" /><span><strong>{Number(anime.mal_score) > 0 ? Number(anime.mal_score).toFixed(2) : "—"}</strong><span>MyAnimeList</span></span></div>
           <dl className="anime-detail-facts">
             <div><dt>Tanggal rilis</dt><dd>{formatReleaseDate(anime.release_date)}</dd></div>
             <div><dt>Jumlah episode</dt><dd>{Number(anime.total_episodes) > 0 ? `${anime.total_episodes} episode` : "Belum diketahui"}</dd></div>

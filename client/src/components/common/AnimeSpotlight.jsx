@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Star } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import AnimePoster from "../AnimePoster.jsx";
+import AnimeRatingBadge from "../AnimeRatingBadge.jsx";
 import AnimeBannerArtwork from "./AnimeBannerArtwork.jsx";
 import { externalAnimeUrl, recordAnimeClick } from "../../lib/anime.js";
 import "../../styles/animeSpotlight.css";
@@ -47,7 +48,7 @@ export default function AnimeSpotlight({ anime, loading }) {
           <h2 title={current.title}>{current.title}</h2>
           <p className="anime-spotlight-description">{description}</p>
           <div className="anime-spotlight-rating">
-            {Number(current.rating) > 0 && <span><Star size={16} /><strong>{Number(current.rating).toFixed(1)}</strong><span>Jacob</span></span>}
+            {Number(current.rating) > 0 && <AnimeRatingBadge score={current.rating} />}
             {Number(current.mal_score) > 0 && <span><strong>{Number(current.mal_score).toFixed(2)}</strong><span>MAL</span></span>}
           </div>
           <div className="anime-spotlight-actions">

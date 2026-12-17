@@ -1,12 +1,13 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, CalendarDays, Pencil, Star } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Pencil } from "lucide-react";
 import { externalAnimeUrl, formatReleaseDate, recordAnimeClick } from "../lib/anime.js";
 import AnimePoster from "./AnimePoster.jsx";
 import AnimeWatchStatus from "./AnimeWatchStatus.jsx";
 import useIsAdmin from "../hooks/useIsAdmin.js";
+import AnimeRatingBadge from "./AnimeRatingBadge.jsx";
 
 function AnimeRatings({ anime }) {
-  return <div className="collection-ratings"><span><Star size={13} /><strong>{Number(anime.rating) > 0 ? Number(anime.rating).toFixed(1) : "—"}</strong><small>Jacob</small></span><span className="collection-mal"><strong>{Number(anime.mal_score) > 0 ? Number(anime.mal_score).toFixed(2) : "—"}</strong><small>MAL</small></span></div>;
+  return <div className="collection-ratings"><AnimeRatingBadge score={anime.rating} /><span className="collection-mal"><strong>{Number(anime.mal_score) > 0 ? Number(anime.mal_score).toFixed(2) : "—"}</strong><small>MAL</small></span></div>;
 }
 
 function OpenAnimeLink({ anime }) {

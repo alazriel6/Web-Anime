@@ -40,7 +40,7 @@
 .collection-ratings > span > svg { color: #b5810c; fill: var(--rating-star); }
 .collection-ratings strong { font-size: 14px; font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .collection-ratings small { color: var(--text-secondary); font-size: 12px; margin-left: 2px; }
-.collection-ratings .collection-mal { color: var(--text-rating); }
+.collection-ratings .collection-mal { color: var(--text-muted); }
 .collection-open-anime { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; text-decoration: none; color: #214f83; }
 .collection-open-anime:hover { color: #173e6c; text-decoration: underline; }
 .collection-sidebar { display: grid; gap: 20px; }
