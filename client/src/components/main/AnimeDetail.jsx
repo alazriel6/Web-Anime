@@ -1,3 +1,4 @@
+import { formatAnimeTitle } from "../../lib/displayTitle.js";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, Pencil, Play } from "lucide-react";
 import { externalAnimeUrl, formatReleaseDate, recordAnimeClick } from "../../lib/anime.js";
@@ -35,10 +36,10 @@ function AnimeDetailContent({ id }) {
       <article className="anime-detail-hero" aria-busy={loading}>
         <AnimeBannerArtwork anime={anime} className="anime-detail-banner" variant="detail" />
         <div className="anime-detail-summary">
-        <AnimePoster src={anime.image} title={`Poster ${anime.title}`} className="anime-detail-poster" />
+        <AnimePoster src={anime.image} title={`Poster ${formatAnimeTitle(anime.title)}`} className="anime-detail-poster" />
         <div className="anime-detail-intro">
           <span className="site-eyebrow">DETAIL ANIME</span>
-          <h1>{anime.title}</h1>
+          <h1>{formatAnimeTitle(anime.title)}</h1>
           <div className="anime-detail-genres">{anime.genres?.filter(Boolean).map(name => <Link key={name} to={`/?genre=${encodeURIComponent(name)}`}>{name}</Link>)}</div>
           <div className="anime-detail-ratings"><AnimeRatingBadge score={anime.rating} label="Rating Jacob" /><span><strong>{Number(anime.mal_score) > 0 ? Number(anime.mal_score).toFixed(2) : "—"}</strong><span>MyAnimeList</span></span></div>
           <dl className="anime-detail-facts">

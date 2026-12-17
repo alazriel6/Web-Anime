@@ -15,19 +15,19 @@
 .collection-view-toggle button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 31px; padding: 6px 8px; background: transparent; border: 0; border-radius: 2px; color: #3e4e64; font-size: 12px; cursor: pointer; }
 .collection-view-toggle button[aria-pressed="true"] { background: #eaf1fb; color: #204f91; font-weight: 600; }
 .collection-view-toggle button:hover { background: #f0f4fa; }
-.collection-page select { background: #fff; border: 1px solid #d9e1ec; border-radius: 4px; font: 12px/1.5 "Segoe UI", sans-serif; color: #536982; padding: 8px 28px 8px 10px; min-height: 35px; min-width: 0; }
+.collection-page select { background: #fff; border: 1px solid #d9e1ec; border-radius: 4px; font: 13px/1.5 "Segoe UI", sans-serif; color: var(--text-secondary); padding: 8px 28px 8px 10px; min-height: 35px; min-width: 0; }
 .collection-anime-list { display: grid; gap: 14px; }
 .collection-anime-card { display: flex; align-items: stretch; gap: 22px; padding: 22px; background: #fff; border: 1px solid #e0e6ee; border-radius: 6px; }
 .collection-poster-link { flex-shrink: 0; align-self: flex-start; }
 .collection-page .collection-poster { width: 119px; height: 170px; border-radius: 4px; }
 .collection-anime-info { flex: 1; min-width: 0; }
-.collection-anime-topline { color: var(--text-secondary); font-size: 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.collection-anime-topline { color: var(--text-secondary); font-size: 13px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
 .collection-edit-link { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; text-decoration: none; color: var(--text-secondary); }
 .collection-edit-link:hover { color: #275cbd; }
 .collection-anime-info h2 { margin: 0 0 8px; font-size: 18px; font-weight: 650; line-height: 1.4; }
 .collection-anime-info h2 a { color: #283c58; text-decoration: none; overflow-wrap: anywhere; }
 .collection-anime-info h2 a:hover { color: #275cbd; }
-.collection-anime-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 16px; color: var(--text-secondary); font-size: 12px; }
+.collection-anime-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 16px; color: var(--text-secondary); font-size: 13px; }
 .collection-anime-meta > span { display: inline-flex; align-items: center; gap: 5px; }
 .collection-anime-meta > span + span { border-left: 1px solid #dbe2ec; padding-left: 16px; }
 .collection-anime-note { margin: 12px 0; color: var(--text-secondary); font-size: 12px; line-height: 1.7; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }

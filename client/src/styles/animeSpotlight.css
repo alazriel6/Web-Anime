@@ -4,7 +4,7 @@
 .anime-spotlight-art img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
 .anime-spotlight-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #f3f6fb 0%, rgb(243 246 251 / 99%) 26%, rgb(243 246 251 / 96%) 40%, rgb(243 246 251 / 86%) 54%, rgb(243 246 251 / 15%) 72%, transparent 85%); }
 .anime-spotlight-copy { position: relative; width: 56%; height: 400px; padding: 28px 0 28px 36px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
-.anime-spotlight-label { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; color: #28578e; font-size: 11px; line-height: 1.5; font-weight: 700; letter-spacing: .12em; }
+.anime-spotlight-label { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; color: #28578e; font-size: 12px; line-height: 1.5; font-weight: 700; letter-spacing: .12em; }
 .anime-spotlight-label::before { content: ""; width: 20px; height: 2px; background: #3267ae; }
 .anime-spotlight-meta { display: flex; flex-wrap: wrap; flex-shrink: 0; gap: 5px 10px; min-height: 18px; margin: 0 0 8px; color: #334a64; font-size: 12px; font-weight: 600; }
 .anime-spotlight-meta span + span::before { content: "·"; padding-right: 10px; }
@@ -33,7 +33,7 @@
 .anime-spotlight-choices .jacob-poster { width: 32px; height: 46px; border-radius: 2px; }
 .anime-spotlight-choices > button > span { min-width: 0; }
 .anime-spotlight-choices strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: #273e5b; font-size: 12px; font-weight: 600; line-height: 1.45; }
-.anime-spotlight-choices small { display: block; margin-top: 5px; color: #526176; font-size: 11px; }
+.anime-spotlight-choices small { display: block; margin-top: 5px; color: #526176; font-size: 12px; }
 .anime-spotlight--loading { min-height: 490px; }
 .anime-spotlight-loading-copy { padding: 36px; }
 .anime-spotlight-loading-copy p { color: #33475f; font-size: 13px; }

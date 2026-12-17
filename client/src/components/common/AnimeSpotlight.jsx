@@ -1,3 +1,4 @@
+import { formatAnimeTitle } from "../../lib/displayTitle.js";
 import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
@@ -46,7 +47,7 @@ export default function AnimeSpotlight({ anime, loading }) {
         <div className="anime-spotlight-copy" aria-live="polite" aria-atomic="true">
           <span className="anime-spotlight-label">{featured.some(item => item.featured) ? "SOROTAN KOLEKSI" : "RATING TERTINGGI JACOB"}</span>
           <p className="anime-spotlight-meta">{metadata.map(item => <span key={item}>{item}</span>)}</p>
-          <h2 title={current.title}>{current.title}</h2>
+          <h2 title={formatAnimeTitle(current.title)}>{formatAnimeTitle(current.title)}</h2>
           {description ? <p className="anime-spotlight-description">{description}</p> : <AnimeNote note={current.note} />}
           <div className="anime-spotlight-rating">
             {Number(current.rating) > 0 && <AnimeRatingBadge score={current.rating} />}
@@ -59,7 +60,7 @@ export default function AnimeSpotlight({ anime, loading }) {
         </div>
         {featured.length > 1 && <div className="anime-spotlight-navigation"><span aria-label={`Pilihan ${index + 1} dari ${featured.length}`}>{index + 1}<span> / {featured.length}</span></span><button type="button" aria-label="Anime sorotan sebelumnya" onClick={() => choose(index - 1)}><ChevronLeft size={18} /></button><button type="button" aria-label="Anime sorotan berikutnya" onClick={() => choose(index + 1)}><ChevronRight size={18} /></button></div>}
       </div>
-      {featured.length > 1 && <div className="anime-spotlight-choices" ref={choices} role="group" aria-label="Pilih anime sorotan">{featured.map((item, itemIndex) => <button key={item.id} type="button" aria-pressed={itemIndex === index} onClick={() => choose(itemIndex)}><AnimePoster src={item.image} /><span><strong>{item.title}</strong><small>{item.seasons?.filter(Boolean)[0] || item.release_date?.slice(0, 4) || "Lihat anime"}</small></span></button>)}</div>}
+      {featured.length > 1 && <div className="anime-spotlight-choices" ref={choices} role="group" aria-label="Pilih anime sorotan">{featured.map((item, itemIndex) => <button key={item.id} type="button" aria-pressed={itemIndex === index} onClick={() => choose(itemIndex)}><AnimePoster src={item.image} /><span><strong>{formatAnimeTitle(item.title)}</strong><small>{item.seasons?.filter(Boolean)[0] || item.release_date?.slice(0, 4) || "Lihat anime"}</small></span></button>)}</div>}
     </section>
   );
 }

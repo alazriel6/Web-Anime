@@ -1,3 +1,4 @@
+import { formatAnimeTitle } from "../../lib/displayTitle.js";
 import { useEffect, useId, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, Search } from "lucide-react";
@@ -116,7 +117,7 @@ export default function AnimeSearch({ onNavigate }) {
         <ul id={listId} className="site-search-results" role="listbox" aria-label="Saran judul anime" aria-busy={loading}>
           {!loading && !error && results.map((anime, index) => <li key={anime.id} id={`${listId}-${index}`} role="option" aria-selected={activeIndex === index} className={`site-search-option${activeIndex === index ? " is-active" : ""}`} onPointerDown={event => event.preventDefault()} onPointerMove={() => setActiveIndex(index)} onClick={() => select(anime)}>
             <AnimePoster src={anime.image} className="site-search-poster" />
-            <div><strong>{anime.title}</strong><span>{[anime.release_date?.slice(0, 4), anime.anime_type, Number(anime.total_episodes) > 0 ? `${anime.total_episodes} episode` : ""].filter(Boolean).join(" · ") || "Lihat detail anime"}</span></div>
+            <div><strong>{formatAnimeTitle(anime.title)}</strong><span>{[anime.release_date?.slice(0, 4), anime.anime_type, Number(anime.total_episodes) > 0 ? `${anime.total_episodes} episode` : ""].filter(Boolean).join(" · ") || "Lihat detail anime"}</span></div>
           </li>)}
         </ul>
         {loading ? <p className="site-search-message">Memuat saran judul…</p> : error ? <div className="site-search-message">Saran judul belum bisa dimuat. <button type="button" className="site-search-retry" onClick={reload}>Coba lagi</button></div> : results.length === 0 && <p className="site-search-message">Tidak ada judul yang cocok. Coba kata kunci lain.</p>}
