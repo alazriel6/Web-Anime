@@ -1,5 +1,6 @@
 .site-header {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 30;
   background: #fff;
   border-top: 3px solid #254d86;
