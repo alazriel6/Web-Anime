@@ -4,16 +4,16 @@ import AnimePoster from "../AnimePoster.jsx";
 import AnimeRatingBadge from "../AnimeRatingBadge.jsx";
 import CollectionFilters from "./CollectionFilters.jsx";
 import RandomAnimePanel from "./RandomAnimePanel.jsx";
-import useIsAdmin from "../../hooks/useIsAdmin.js";
+import AnimeDiscoveryPanel from "./AnimeDiscoveryPanel.jsx";
 
 export default function CollectionSidebar({ anime, params, onFilter }) {
-  const isAdmin = useIsAdmin();
   const recommended = [...anime].filter(item => Number(item.rating) > 0).sort((a, b) => Number(b.rating) - Number(a.rating)).slice(0, 5);
   const catalogKey = anime.map(item => String(item.id)).sort().join(",");
   return (
     <aside className="collection-sidebar">
       {onFilter && <CollectionFilters anime={anime} params={params} onFilter={onFilter} />}
-      {recommended.length > 0 && <section className="collection-panel collection-recommendations"><div className="collection-panel-title"><h2>Pilihan Jacob</h2><span>{isAdmin ? "Rating admin" : "Rating Jacob"}</span></div>{recommended.map(item => <Link key={item.id} to={`/anime/${item.id}`} className="collection-recommendation"><AnimePoster src={item.image} /><div><strong>{formatAnimeTitle(item.title)}</strong><AnimeRatingBadge score={item.rating} label="/ 10" /></div></Link>)}</section>}
+      <AnimeDiscoveryPanel anime={anime} />
+      {recommended.length > 0 && <section className="collection-panel collection-recommendations"><h2>Pilihan Jacob</h2>{recommended.map(item => <Link key={item.id} to={`/anime/${item.id}`} className="collection-recommendation"><AnimePoster src={item.image} /><div><strong>{formatAnimeTitle(item.title)}</strong><AnimeRatingBadge score={item.rating} label="/ 10" /></div></Link>)}</section>}
       {anime.length > 0 && <RandomAnimePanel key={catalogKey} anime={anime} />}
     </aside>
   );

@@ -64,15 +64,15 @@ export default function Content() {
     <main className="collection-page">
       {pathname === "/" && activeFilters.length === 0 && !error && <AnimeSpotlight anime={anime} loading={loading} />}
       <header className="collection-page-heading">
-        <div><span className="site-eyebrow">ANIME LIST BY JACOB</span><h1>{query ? `Hasil pencarian “${query}”` : "Koleksi anime"}</h1><p>Temukan tontonan berikutnya dari koleksi dan catatan Jacob.</p></div>
-        {isAdmin && <Link className="site-button" to="/jacob" title="Khusus admin"><LockKeyhole size={15} />Kelola koleksi<span className="site-admin-badge">Admin</span></Link>}
+        <div><h1>{query ? `Hasil pencarian “${query}”` : "Koleksi anime"}</h1></div>
+        {isAdmin && <Link className="site-button" to="/jacob" title="Khusus admin"><LockKeyhole size={15} />Kelola koleksi</Link>}
       </header>
       <div className="collection-layout">
         <section className="collection-main" aria-label="Koleksi anime">
           <div className="collection-list-toolbar">
             <span><strong>{loading ? "—" : filtered.length}</strong> anime {activeFilters.length ? "ditemukan" : "dalam koleksi"}</span>
             <div className="collection-toolbar-actions">
-              <div className="collection-sort-control"><label htmlFor="sort-anime">Urutkan</label><select id="sort-anime" aria-label="Urutkan koleksi" value={sort} onChange={event => update({ sort: event.target.value })}><option value="default">Urutan koleksi</option><option value="rating">{isAdmin ? "Rating admin" : "Rating Jacob"}</option><option value="mal">Skor MAL</option><option value="popular">Paling populer</option><option value="year">Rilis terbaru</option><option value="title">Judul A–Z</option></select></div>
+              <div className="collection-sort-control"><label htmlFor="sort-anime">Urutkan</label><select id="sort-anime" aria-label="Urutkan koleksi" value={sort} onChange={event => update({ sort: event.target.value })}><option value="default">Urutan koleksi</option><option value="rating">Rating Jacob</option><option value="mal">Skor MAL</option><option value="popular">Paling populer</option><option value="year">Rilis terbaru</option><option value="title">Judul A–Z</option></select></div>
               <div className="collection-view-toggle" role="group" aria-label="Tampilan koleksi"><button type="button" aria-label="Tampilan daftar" aria-pressed={view === "list"} onClick={() => changeView("list")}><List size={16} />Daftar</button><button type="button" aria-label="Tampilan grid poster" aria-pressed={view === "grid"} onClick={() => changeView("grid")}><LayoutGrid size={15} />Poster</button></div>
             </div>
           </div>

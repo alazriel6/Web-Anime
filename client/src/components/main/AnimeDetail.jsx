@@ -48,7 +48,7 @@ function AnimeDetailContent({ id }) {
             <div><dt>Studio</dt><dd>{anime.studio || "Belum dicatat"}</dd></div>
             <div><dt>Format / durasi</dt><dd>{anime.anime_type || "Belum dicatat"}{anime.duration_minutes ? ` · ${anime.duration_minutes} menit${anime.anime_type === "Movie" ? "" : " / episode"}` : ""}</dd></div>
             <div className="anime-detail-fact-wide"><dt>Musim rilis</dt><dd>{anime.seasons?.length ? anime.seasons.map(name => <Link key={name} to={`/?season=${encodeURIComponent(name)}`}>{name}</Link>) : "Belum dicatat"}</dd></div>
-            {sourceUrl && <div className="anime-detail-fact-wide"><dt>Sumber data</dt><dd><a href={sourceUrl} target="_blank" rel="noopener noreferrer">{sourceUrl.startsWith("https://anilist.co/") ? "AniList" : "MyAnimeList"}<ArrowUpRight size={12} /></a></dd></div>}
+            {sourceUrl && <div className="anime-detail-fact-wide"><dt>Sumber</dt><dd><a href={sourceUrl} target="_blank" rel="noopener noreferrer">{sourceUrl.startsWith("https://anilist.co/") ? "AniList" : "MyAnimeList"}<ArrowUpRight size={12} /></a></dd></div>}
           </dl>
           <div className="anime-detail-actions">{url && <a className="site-button site-button--primary" href={url} target="_blank" rel="noopener noreferrer" onClick={() => recordAnimeClick(anime.id)}>Buka anime<ArrowUpRight size={15} /></a>}{trailer && <a className="site-button" href={trailer} target="_blank" rel="noopener noreferrer"><Play size={15} />Lihat trailer</a>}{isAdmin && <Link className="site-button" to={`/anime-edit/${anime.id}`}><Pencil size={15} />Edit detail anime</Link>}</div>
         </div>
@@ -57,12 +57,12 @@ function AnimeDetailContent({ id }) {
       <div className="anime-detail-grid">
         <div className="anime-detail-sections">
           <section className="anime-detail-section" aria-labelledby="synopsis-title"><h2 id="synopsis-title">Sinopsis</h2>{loading ? <p className="anime-detail-pending" role="status">Memuat sinopsis…</p> : error ? <p className="anime-detail-empty">Sinopsis belum bisa dimuat.</p> : anime.synopsis?.trim() ? <p className="anime-detail-prose">{anime.synopsis}</p> : <p className="anime-detail-empty">Sinopsis belum ditambahkan.</p>}</section>
-          <section className="anime-detail-section" aria-labelledby="review-title"><div className="anime-detail-section-heading"><h2 id="review-title">Ulasan Jacob</h2><span>Penilaian pribadi</span></div>{loading ? <p className="anime-detail-pending" role="status">Memuat ulasan…</p> : error ? <p className="anime-detail-empty">Ulasan belum bisa dimuat.</p> : review ? anime.review_spoiler ? <details className="anime-review-spoiler"><summary>Ulasan ini mengandung spoiler. Buka ulasan</summary><p className="anime-detail-prose">{review}</p></details> : <p className="anime-detail-prose">{review}</p> : <p className="anime-detail-empty">Jacob belum menulis ulasan untuk anime ini.</p>}</section>
+          <section className="anime-detail-section" aria-labelledby="review-title"><div className="anime-detail-section-heading"><h2 id="review-title">Ulasan Jacob</h2></div>{loading ? <p className="anime-detail-pending" role="status">Memuat ulasan…</p> : error ? <p className="anime-detail-empty">Ulasan belum bisa dimuat.</p> : review ? anime.review_spoiler ? <details className="anime-review-spoiler"><summary>Ulasan ini mengandung spoiler. Buka ulasan</summary><p className="anime-detail-prose">{review}</p></details> : <p className="anime-detail-prose">{review}</p> : <p className="anime-detail-empty">Jacob belum menulis ulasan untuk anime ini.</p>}</section>
         </div>
         <aside className="anime-detail-sections">
-          <section className="anime-detail-section" aria-labelledby="watch-title"><h2 id="watch-title">Tontonan Jacob</h2><AnimeWatchStatus anime={anime} /><p className="anime-detail-watch-note">Status dan progres ini adalah catatan tontonan Jacob.</p></section>
+          <section className="anime-detail-section" aria-labelledby="watch-title"><h2 id="watch-title">Tontonan Jacob</h2><AnimeWatchStatus anime={anime} /></section>
           {anime.note?.trim() && <section className="anime-detail-section" aria-labelledby="collection-note-title"><h2 id="collection-note-title">Catatan singkat</h2><AnimeNote note={anime.note} full /></section>}
-          {isAdmin && <Link className="anime-detail-admin-note" to={`/anime-edit/${anime.id}`}><Pencil size={14} />Perbarui status, progres, atau ulasan</Link>}
+          {isAdmin && <Link className="anime-detail-admin-note" to={`/anime-edit/${anime.id}`}><Pencil size={14} />Edit catatan</Link>}
         </aside>
       </div>
     </main>

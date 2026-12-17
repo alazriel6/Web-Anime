@@ -32,3 +32,5 @@ Interval ditentukan oleh `RANDOM_ANIME_INTERVAL_MS` di `client/src/lib/randomAni
 Test browser tidak menulis ke database. Audit otomatis tidak menggantikan pemeriksaan visual komposisi setiap gambar/banner yang dipilih admin.
 
 Perubahan lanjutan sesuai masukan: bagian Referensi anime dihapus. Sidebar kini mengikuti scroll halaman dengan tinggi penuh, sehingga semua panel dapat dijangkau tanpa scrollbar internal.
+
+Panel Jelajahi anime kini menyediakan tiga tab dari sumber luar, dengan pembaruan otomatis dan cadangan sumber. Label interval serta keterangan yang berulang di antarmuka sudah dihapus. Lihat [integrasi feed anime](anime-discovery.md).

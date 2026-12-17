@@ -31,7 +31,7 @@ test("actual cards, navbar and sidebar render management controls only for a ver
     const admin = !session.loading && session.isAuthenticated && session.adminUser?.role === "admin";
     assert.equal(html.includes('href="/anime-edit/1"'), admin, "edit links are absent from public markup");
     assert.equal(html.includes("Kelola anime"), admin, "navbar management is absent from public markup");
-    assert.equal(html.includes("Rating admin"), admin, "admin-specific label is absent from public markup");
-    assert.equal(html.includes(">Rating Jacob</span>"), !admin);
+    assert.equal(html.includes("Rating admin"), false, "redundant admin label is absent");
+    assert.equal(html.includes("Khusus admin"), admin, "admin-only hints are absent from public markup");
   }
 });

@@ -25,7 +25,7 @@ export default function RandomAnimePanel({ anime }) {
   const selected = selectedIds.map(id => byId.get(id)).filter(Boolean);
   if (!selected.length) return null;
   return <section className="collection-panel collection-recommendations collection-random-anime" aria-labelledby="random-anime-title">
-    <div className="collection-panel-title"><h2 id="random-anime-title">Anime acak</h2><span>Tiap 5 menit</span></div>
+    <h2 id="random-anime-title">Anime acak</h2>
     {selected.map(item => <Link key={item.id} to={`/anime/${item.id}`} className="collection-recommendation"><AnimePoster src={item.image} /><div><strong>{formatAnimeTitle(item.title)}</strong><span>{[item.seasons?.[0] || item.release_date?.slice(0, 4), Number(item.total_episodes) > 0 ? `${item.total_episodes} episode` : null].filter(Boolean).join(" · ") || "Lihat detail anime"}</span></div></Link>)}
   </section>;
 }

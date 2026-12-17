@@ -7,6 +7,7 @@ import pool from "./db.js";
 import { createAnimeAdminRouter } from "./animeAdmin.js";
 import { createAnimeImportRouter } from "./animeImport.js";
 import { createImageMediaRouter } from "./imageMedia.js";
+import { createAnimeDiscoveryRouter, createAnimeDiscoveryService, createAniListDiscovery } from "./animeDiscovery.js";
 import { pathToFileURL } from "node:url";
 
 dotenv.config();
@@ -222,7 +223,9 @@ app.post("/api/admin/logout", (req, res) => {
 });
 
 // GET all anime
-app.use("/api/media/image", createImageMediaRouter(pool, verifyAdmin));
+const discovery = createAnimeDiscoveryService({ fallbackLookup: createAniListDiscovery() });
+app.use("/api/discovery/anime", createAnimeDiscoveryRouter(discovery));
+app.use("/api/media/image", createImageMediaRouter(pool, verifyAdmin, undefined, discovery.isPublicImage));
 app.get("/api/admin/capabilities", verifyAdmin, (req, res) => {
   res.set("Cache-Control", "no-store").json({ separate_detail_banner: true });
 });

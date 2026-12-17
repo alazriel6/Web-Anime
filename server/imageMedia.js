@@ -66,7 +66,7 @@ async function downloadImage(input, redirects = 0) {
   });
 }
 
-export function createImageMediaRouter(pool, verifyAdmin, load = downloadImage) {
+export function createImageMediaRouter(pool, verifyAdmin, load = downloadImage, isPublicImage = () => false) {
   const router = Router(), cache = new Map();
   let cachedBytes = 0;
   router.get('/', async (req, res) => {
@@ -85,6 +85,7 @@ export function createImageMediaRouter(pool, verifyAdmin, load = downloadImage) 
     }
     const failed = error => { if (!res.headersSent) res.status(error.status || 502).json({ error: error.status ? error.message : 'Gambar dari internet belum dapat dimuat.' }); };
     try {
+      if (isPublicImage(url)) { await serve(); return; }
       const stored = await pool.query('SELECT 1 FROM anime a LEFT JOIN anime_journal j ON j.anime_id=a.id WHERE a.image=$1 OR j.banner_image=$1 OR j.detail_banner_image=$1 LIMIT 1', [url]);
       if (stored.rows.length) await serve();
       else verifyAdmin(req, res, () => { serve().catch(failed); });

@@ -55,6 +55,20 @@
 .collection-reset { background: transparent; border: 0; padding: 0; margin-top: 17px; color: var(--text-secondary); font-size: 12px; cursor: pointer; }
 .collection-panel-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .collection-panel-title > span { color: var(--text-secondary); font-size: 12px; white-space: nowrap; }
+.collection-discovery-tabs { display: flex; gap: 12px; margin: -4px 0 14px; border-bottom: 1px solid #e4e9f1; }
+.collection-discovery-tabs button { padding: 7px 0; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-secondary); font-size: 12px; line-height: 1.4; white-space: nowrap; cursor: pointer; }
+.collection-discovery-tabs button[aria-selected="true"] { color: #214f91; border-bottom-color: #275cbd; font-weight: 600; }
+.collection-discovery-results { min-height: 320px; }
+.collection-discovery-copy { flex: 1; min-width: 0; }
+.collection-discovery-external { align-self: flex-start; flex-shrink: 0; margin-top: 3px; color: var(--text-muted); }
+.collection-discovery-source { display: inline-flex; align-items: center; gap: 4px; margin-top: 17px; color: var(--text-secondary); font-size: 12px; text-decoration: none; }
+.collection-discovery-source:hover { text-decoration: underline; }
+.collection-discovery-message { padding-block: 18px; color: var(--text-secondary); font-size: 13px; line-height: 1.6; }
+.collection-discovery-message p { margin: 0 0 12px; }
+.collection-discovery-retry { padding: 0; border: 0; background: none; color: #24558f; font: inherit; text-decoration: underline; cursor: pointer; }
+.collection-discovery-skeleton > div { display: flex; align-items: center; gap: 10px; height: 71px; }
+.collection-discovery-skeleton > div > span:first-child { width: 33px; height: 47px; border-radius: 3px; background: #e7edf4; }
+.collection-discovery-skeleton > div > span:last-child { flex: 1; height: 13px; border-radius: 3px; background: #e7edf4; }
 .collection-recommendation { display: flex; align-items: center; gap: 10px; text-decoration: none; padding: 12px 0; border-bottom: 1px solid #edf1f5; }
 .collection-recommendation:last-child { padding-bottom: 0; border: 0; }
 .collection-recommendation:first-of-type { padding-top: 0; }

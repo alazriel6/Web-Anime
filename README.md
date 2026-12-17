@@ -98,6 +98,8 @@ Catatan: frontend mengakses API melalui path relatif `/api`. Vite meneruskan req
 
 ## Endpoint API (dari `server.js`)
 
+- GET /api/discovery/anime?category=season|upcoming|popular — Feed publik lima anime dari Jikan, dengan cache dan AniList sebagai cadangan. [Detail integrasi](docs/anime-discovery.md).
+
 Panel pengelolaan ada di `/jacob`. Header dan navigasi digunakan bersama dengan halaman publik. Setelah login, admin dapat mencari, menambah, mengedit, dan menghapus anime. Penghapusan memerlukan konfirmasi di dialog.
 
 - GET /api/anime/:id — Detail publik, termasuk sinopsis, studio, format, durasi, trailer, status/progres Jacob, ulasan, genre, dan musim
