@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
+import { isAppendingCollection } from "../../lib/collectionPresentation.js";
 
 export default function RouteViewport({ children }) {
   const root = useRef(null);
@@ -31,10 +32,13 @@ export default function RouteViewport({ children }) {
     currentKey.current = location.key;
     const changedPage = !previous || previous.pathname !== location.pathname;
     const saved = navigationType === "POP" ? positions.current.get(location.key) : undefined;
-    let target = saved ?? (changedPage ? 0 : window.scrollY);
-    if (saved === undefined && previous && previous.search !== location.search && ["/", "/search"].includes(location.pathname)) {
+    const appending = isAppendingCollection(previous, location);
+    const appendScroll = location.state?.collectionAppendScroll;
+    let target = saved ?? (appending && Number.isFinite(appendScroll) ? appendScroll : changedPage ? 0 : window.scrollY);
+    if (saved === undefined && previous && previous.search !== location.search && !appending && ["/", "/search"].includes(location.pathname)) {
       const results = root.current?.querySelector(".collection-list-toolbar");
-      if (results) target = Math.min(window.scrollY, Math.max(0, window.scrollY + results.getBoundingClientRect().top - 20));
+      const headerHeight = document.querySelector(".site-header")?.getBoundingClientRect().height || 0;
+      if (results) target = Math.min(window.scrollY, Math.max(0, window.scrollY + results.getBoundingClientRect().top - headerHeight - 20));
     }
     let observer;
     let done = false;

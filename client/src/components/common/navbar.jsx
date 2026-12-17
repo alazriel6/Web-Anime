@@ -20,8 +20,8 @@ export default function Navbar() {
       }
     }}>
       <div className="site-header-inner">
-        <Link to="/" className="site-brand" aria-label="Jacob Anime, beranda"><span className="site-monogram" aria-hidden="true">J</span><span className="site-wordmark">Jacob<span className="site-brand-subtitle">ANIME LIST</span></span></Link>
-        <button ref={menuToggle} className="site-menu-toggle" type="button" aria-label={open ? "Tutup navigasi" : "Buka navigasi"} aria-expanded={open} aria-controls="site-navigation" onClick={() => setOpen(!open)}>{open ? <X size={19} /> : <Menu size={19} />}<span>Menu</span></button>
+        <Link to="/" className="site-brand" title="Beranda Jacob Anime List"><span className="site-monogram" aria-hidden="true">J</span><span className="site-wordmark">Jacob<span className="site-brand-subtitle">ANIME LIST</span></span></Link>
+        <button ref={menuToggle} className="site-menu-toggle" type="button" aria-label={open ? "Tutup menu navigasi" : "Buka menu navigasi"} aria-expanded={open} aria-controls="site-navigation" onClick={() => setOpen(!open)}>{open ? <X size={19} /> : <Menu size={19} />}<span>Menu</span></button>
         <nav id="site-navigation" className={`site-navigation${open ? " is-open" : ""}`} aria-label="Navigasi utama">
           <NavLink to="/" end onClick={() => setOpen(false)}>Beranda</NavLink>
           <NavLink to="/anime-list" onClick={() => setOpen(false)}>Daftar anime</NavLink>

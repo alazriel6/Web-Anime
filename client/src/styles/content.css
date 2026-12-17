@@ -73,6 +73,21 @@
 .collection-active-filters .collection-clear-all { background: #fff; color: var(--text-secondary); }
 .collection-pagination { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 24px; color: var(--text-on-artwork); font-size: 13px; font-weight: 600; }
 .collection-pagination > div { display: flex; align-items: center; gap: 12px; }
+.collection-pagination > .collection-pagination-summary { align-items: flex-start; flex-direction: column; gap: 10px; }
+.collection-browse-mode { display: flex; flex-wrap: wrap; gap: 12px; }
+.collection-browse-mode button { padding: 3px 0; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--text-secondary); font-size: 12px; cursor: pointer; }
+.collection-browse-mode button[aria-pressed="true"] { border-bottom-color: #275cbd; color: #204f91; font-weight: 700; }
+.collection-skeleton-card { pointer-events: none; min-height: 260px; }
+.collection-skeleton-poster { width: 119px; height: 170px; border-radius: 4px; background: #e7edf4; flex-shrink: 0; }
+.collection-skeleton-lines { display: grid; flex: 1; gap: 16px; align-content: start; padding-top: 4px; }
+.collection-skeleton-lines span { display: block; height: 13px; max-width: 100%; border-radius: 3px; background: #e7edf4; }
+.collection-skeleton-lines span:first-child { width: 76%; height: 22px; }
+.collection-skeleton-lines span:nth-child(2) { width: 48%; }
+.collection-skeleton-lines span:last-child { width: 62%; margin-top: 22px; }
+.collection-poster-grid .collection-skeleton-poster { width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 0; }
+.collection-poster-grid .collection-skeleton-lines { padding: 16px 12px; }
+@media (max-width: 1000px) { .collection-skeleton-poster { width: 100px; height: 145px; } }
+@media (max-width: 480px) { .collection-skeleton-poster { width: 76px; height: 110px; } }
 .collection-detail-links { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
 .collection-state { min-height: 270px; border: 1px solid #e0e6ee; border-radius: 6px; background: #fff; padding: 44px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--text-secondary); }
 .collection-state h2 { font-size: 18px; color: #4f6481; margin: 14px 0 5px; }

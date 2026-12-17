@@ -1,6 +1,6 @@
 export const WATCH_STATUSES = [
   { value: "untracked", label: "Belum dicatat" },
-  { value: "plan_to_watch", label: "Ingin ditonton" },
+  { value: "plan_to_watch", label: "Rencana" },
   { value: "watching", label: "Sedang ditonton" },
   { value: "completed", label: "Selesai" },
   { value: "on_hold", label: "Ditunda" },

@@ -79,7 +79,8 @@
   transition: color 120ms ease, background-color 120ms ease;
 }
 .site-navigation a:hover { background: #f4f7fb; color: #275cbd; }
-.site-navigation a.active { background: #edf3fc; color: #275cbd; font-weight: 600; }
+.site-navigation a.active { background: #edf3fc; color: #204f91; font-weight: 700; box-shadow: inset 0 -3px #275cbd; }
+.site-navigation a:focus-visible, .site-admin-link:focus-visible { outline: 3px solid #275cbd; outline-offset: 3px; background: #edf3fc; color: #173e78; }
 .site-navigation a.active::after {
   content: "";
   position: absolute;
