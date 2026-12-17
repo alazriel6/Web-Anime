@@ -98,6 +98,10 @@ Catatan: frontend mengakses API melalui path relatif `/api`. Vite meneruskan req
 
 ## Endpoint API (dari `server.js`)
 
+- GET /api/explore/anime?category=ongoing|upcoming&page=1 — Daftar publik dengan pagination.
+- GET /api/explore/schedule — Jadwal lengkap minggu berjalan dalam WIB.
+- GET /api/explore/anime/:provider/:id — Metadata detail dan trailer dari sumber luar. [Halaman dan validasi](docs/anime-pages.md).
+
 - GET /api/discovery/anime?category=season|upcoming|popular — Feed publik lima anime dari Jikan, dengan cache dan AniList sebagai cadangan. [Detail integrasi](docs/anime-discovery.md).
 
 Panel pengelolaan ada di `/jacob`. Header dan navigasi digunakan bersama dengan halaman publik. Setelah login, admin dapat mencari, menambah, mengedit, dan menghapus anime. Penghapusan memerlukan konfirmasi di dialog.

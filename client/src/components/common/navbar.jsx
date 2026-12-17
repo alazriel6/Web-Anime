@@ -25,12 +25,15 @@ export default function Navbar() {
         <nav id="site-navigation" className={`site-navigation${open ? " is-open" : ""}`} aria-label="Navigasi utama">
           <NavLink to="/" end onClick={() => setOpen(false)}>Beranda</NavLink>
           <NavLink to="/anime-list" onClick={() => setOpen(false)}>Daftar anime</NavLink>
+          <NavLink to="/jadwal-tayang" onClick={() => setOpen(false)}>Jadwal</NavLink>
+          <NavLink to="/ongoing" onClick={() => setOpen(false)}>Ongoing</NavLink>
+          <NavLink to="/segera-tayang" onClick={() => setOpen(false)}>Segera tayang</NavLink>
           <NavLink to="/genre" onClick={() => setOpen(false)}>Genre</NavLink>
           <NavLink to="/tahun-rilis" onClick={() => setOpen(false)}>Tahun rilis</NavLink>
           <NavLink to="/about" onClick={() => setOpen(false)}>Tentang</NavLink>
         </nav>
         <AnimeSearch onNavigate={() => setOpen(false)} />
-        {isAdmin && <Link to="/jacob" className={`site-admin-link${adminActive ? " is-active" : ""}`} title="Khusus admin" onClick={() => setOpen(false)}><Settings2 size={16} /><span>Kelola anime</span></Link>}
+        {isAdmin && <Link to="/jacob" aria-label="Kelola anime" className={`site-admin-link${adminActive ? " is-active" : ""}`} title="Khusus admin" onClick={() => setOpen(false)}><Settings2 size={16} /><span>Kelola anime</span></Link>}
       </div>
     </header>
   );

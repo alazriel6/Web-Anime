@@ -10,6 +10,9 @@ import AnimeWatchStatus from "../AnimeWatchStatus.jsx";
 import CollectionState from "../common/CollectionState.jsx";
 import AnimeBannerArtwork from "../common/AnimeBannerArtwork.jsx";
 import useAnimeDetail from "../../hooks/useAnimeDetail.js";
+import useExploreData from "../../hooks/useExploreData.js";
+import AnimeTrailer from "../common/AnimeTrailer.jsx";
+import { trailerEmbed } from "../../lib/trailer.js";
 import "../../styles/content.css";
 import "../../styles/animeDetail.css";
 
@@ -21,12 +24,13 @@ export default function AnimeDetail() {
 function AnimeDetailContent({ id }) {
   const isAdmin = useIsAdmin();
   const { anime, loading, error, notFound, reload } = useAnimeDetail(id);
+  const remote = useExploreData(anime?.mal_id && !anime.trailer_url ? `/explore/anime/mal/${anime.mal_id}` : null);
 
   if (!anime && loading) return <AnimeDetailLoading />;
   if (notFound || !anime) return <main className="collection-page"><Link to="/" className="site-back-link"><ArrowLeft size={15} />Kembali ke koleksi</Link>{notFound ? <CollectionState><h1>Anime tidak ditemukan</h1><p>Anime ini mungkin sudah dihapus atau alamatnya tidak tepat.</p><Link to="/" className="site-button">Jelajahi koleksi</Link></CollectionState> : <CollectionState error={error} onRetry={reload} />}</main>;
 
   const url = externalAnimeUrl(anime.url);
-  const trailer = externalAnimeUrl(anime.trailer_url);
+  const trailer = anime.trailer_url || remote.data?.anime?.trailer_url;
   const review = anime.jacob_review?.trim();
   const sourceUrl = externalAnimeUrl(anime.metadata_source_url) || (Number(anime.mal_id) > 0 ? `https://myanimelist.net/anime/${anime.mal_id}` : null);
   return (
@@ -50,12 +54,13 @@ function AnimeDetailContent({ id }) {
             <div className="anime-detail-fact-wide"><dt>Musim rilis</dt><dd>{anime.seasons?.length ? anime.seasons.map(name => <Link key={name} to={`/?season=${encodeURIComponent(name)}`}>{name}</Link>) : "Belum dicatat"}</dd></div>
             {sourceUrl && <div className="anime-detail-fact-wide"><dt>Sumber</dt><dd><a href={sourceUrl} target="_blank" rel="noopener noreferrer">{sourceUrl.startsWith("https://anilist.co/") ? "AniList" : "MyAnimeList"}<ArrowUpRight size={12} /></a></dd></div>}
           </dl>
-          <div className="anime-detail-actions">{url && <a className="site-button site-button--primary" href={url} target="_blank" rel="noopener noreferrer" onClick={() => recordAnimeClick(anime.id)}>Buka anime<ArrowUpRight size={15} /></a>}{trailer && <a className="site-button" href={trailer} target="_blank" rel="noopener noreferrer"><Play size={15} />Lihat trailer</a>}{isAdmin && <Link className="site-button" to={`/anime-edit/${anime.id}`}><Pencil size={15} />Edit detail anime</Link>}</div>
+          <div className="anime-detail-actions">{url && <a className="site-button site-button--primary" href={url} target="_blank" rel="noopener noreferrer" onClick={() => recordAnimeClick(anime.id)}>Buka anime<ArrowUpRight size={15} /></a>}{trailerEmbed(trailer) && <a className="site-button" href="#anime-trailer"><Play size={15} />Trailer</a>}{isAdmin && <Link className="site-button" to={`/anime-edit/${anime.id}`}><Pencil size={15} />Edit detail anime</Link>}</div>
         </div>
         </div>
       </article>
       <div className="anime-detail-grid">
         <div className="anime-detail-sections">
+          <AnimeTrailer key={trailer} url={trailer} title={formatAnimeTitle(anime.title)} image={anime.image} />
           <section className="anime-detail-section" aria-labelledby="synopsis-title"><h2 id="synopsis-title">Sinopsis</h2>{loading ? <p className="anime-detail-pending" role="status">Memuat sinopsis…</p> : error ? <p className="anime-detail-empty">Sinopsis belum bisa dimuat.</p> : anime.synopsis?.trim() ? <p className="anime-detail-prose">{anime.synopsis}</p> : <p className="anime-detail-empty">Sinopsis belum ditambahkan.</p>}</section>
           <section className="anime-detail-section" aria-labelledby="review-title"><div className="anime-detail-section-heading"><h2 id="review-title">Ulasan Jacob</h2></div>{loading ? <p className="anime-detail-pending" role="status">Memuat ulasan…</p> : error ? <p className="anime-detail-empty">Ulasan belum bisa dimuat.</p> : review ? anime.review_spoiler ? <details className="anime-review-spoiler"><summary>Ulasan ini mengandung spoiler. Buka ulasan</summary><p className="anime-detail-prose">{review}</p></details> : <p className="anime-detail-prose">{review}</p> : <p className="anime-detail-empty">Jacob belum menulis ulasan untuk anime ini.</p>}</section>
         </div>

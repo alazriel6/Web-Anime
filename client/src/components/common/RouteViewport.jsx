@@ -34,7 +34,7 @@ export default function RouteViewport({ children }) {
     const saved = navigationType === "POP" ? positions.current.get(location.key) : undefined;
     const appending = isAppendingCollection(previous, location);
     const appendScroll = location.state?.collectionAppendScroll;
-    let target = saved ?? (appending && Number.isFinite(appendScroll) ? appendScroll : changedPage ? 0 : window.scrollY);
+    let target = saved ?? (location.state?.scrollToTop ? 0 : appending && Number.isFinite(appendScroll) ? appendScroll : changedPage ? 0 : window.scrollY);
     if (saved === undefined && previous && previous.search !== location.search && !appending && ["/", "/search"].includes(location.pathname)) {
       const results = root.current?.querySelector(".collection-list-toolbar");
       const headerHeight = document.querySelector(".site-header")?.getBoundingClientRect().height || 0;

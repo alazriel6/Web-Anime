@@ -102,7 +102,7 @@ export default function AnimeSearch({ onNavigate }) {
         aria-activedescendant={active ? `${listId}-${activeIndex}` : undefined}
         type="search"
         autoComplete="off"
-        placeholder="Cari judul anime…"
+        placeholder="Cari anime…"
         value={query}
         onFocus={() => setExpanded(true)}
         onClick={() => setExpanded(true)}

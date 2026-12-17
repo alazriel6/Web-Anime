@@ -63,6 +63,9 @@
 .collection-discovery-external { align-self: flex-start; flex-shrink: 0; margin-top: 3px; color: var(--text-muted); }
 .collection-discovery-source { display: inline-flex; align-items: center; gap: 4px; margin-top: 17px; color: var(--text-secondary); font-size: 12px; text-decoration: none; }
 .collection-discovery-source:hover { text-decoration: underline; }
+.collection-discovery-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.collection-discovery-more { margin-top: 17px; font-size: 12px; color: #214f83; text-decoration: none; }
+.collection-discovery-more:hover { text-decoration: underline; }
 .collection-discovery-message { padding-block: 18px; color: var(--text-secondary); font-size: 13px; line-height: 1.6; }
 .collection-discovery-message p { margin: 0 0 12px; }
 .collection-discovery-retry { padding: 0; border: 0; background: none; color: #24558f; font: inherit; text-decoration: underline; cursor: pointer; }
